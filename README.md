@@ -2,6 +2,13 @@
 
 **Esporte, inclusão e oportunidades**
 
+[![Testes automatizados](https://github.com/FernandaSoler/IncluiSport/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/FernandaSoler/IncluiSport/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-Banco_de_Dados-003B57?logo=sqlite&logoColor=white)
+![Pytest](https://img.shields.io/badge/Pytest-8.x-0A9EDC?logo=pytest&logoColor=white)
+![Projeto](https://img.shields.io/badge/Projeto-Acadêmico-blue)
+
 ## 1. Sobre o projeto
 
 O IncluiSport é um projeto acadêmico desenvolvido com o objetivo de propor uma solução tecnológica para auxiliar na gestão administrativa e esportiva da Associação Paraolímpica de Campinas (APC).
