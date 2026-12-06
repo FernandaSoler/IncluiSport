@@ -55,6 +55,7 @@ O sistema foi desenvolvido como um Produto Mínimo Viável (MVP), priorizando fu
 - JavaScript
 - Pytest
 - Git e GitHub
+- GitHub Actions
 
 ## 5. Arquitetura
 
@@ -70,6 +71,10 @@ Essa organização facilita a manutenção do código e permite a implementaçã
 
 ```text
 IncluiSport/
+│
+├── .github/
+│   └── workflows/
+│       └── tests.yml
 │
 ├── app/
 │   ├── static/
@@ -94,6 +99,7 @@ IncluiSport/
 │   ├── 05_Testes_Indicadores/
 │   ├── 06_Testes_Persistencia/
 │   ├── 07_Testes_Automatizados/
+│   ├── 08_Publicacao_GitHub/
 │   └── LEIA-ME.txt
 │
 ├── instance/
@@ -119,6 +125,8 @@ do banco de dados SQLite e não é versionada no GitHub.
 
 Os arquivos da pasta `tests/` são responsáveis pela
 configuração e execução dos testes automatizados.
+
+O arquivo `.github/workflows/tests.yml` configura a integração contínua no GitHub Actions.
 
 ## 7. Instalação e execução
 
@@ -194,7 +202,7 @@ O projeto está alinhado ao Objetivo de Desenvolvimento Sustentável 10 (ODS 10)
 
 ## 9. Testes e validação
 
-Foram realizados testes em ambiente local para verificar o funcionamento das principais funcionalidades implementadas no MVP.
+Foram realizados testes manuais em ambiente local e testes automatizados em Windows e Linux (GitHub Actions) para verificar o funcionamento das principais funcionalidades implementadas no MVP.
 
 | Categoria | Objetivo |
 |---|---|
@@ -204,6 +212,8 @@ Foram realizados testes em ambiente local para verificar o funcionamento das pri
 | Testes de desempenho | Avaliar o comportamento do sistema com maior volume de registros |
 | Testes de indicadores | Verificar a atualização dos indicadores |
 | Testes de persistência | Verificar a manutenção dos dados após a reinicialização |
+| Testes automatizados | Verificar funcionalidades e cenários de erro com Pytest |
+| Integração contínua | Executar automaticamente os testes no GitHub Actions |
 
 ### 9.1. Testes de desempenho
 
@@ -248,6 +258,7 @@ A documentação detalhada dos testes e as respectivas evidências estão dispon
 - [Testes de indicadores](Evidencias/05_Testes_Indicadores/)
 - [Testes de persistência](Evidencias/06_Testes_Persistencia/)
 - [Testes automatizados](Evidencias/07_Testes_Automatizados/)
+- [Publicação no GitHub](Evidencias/08_Publicacao_GitHub/)
 
 ## 10. Ética e privacidade
 
@@ -261,7 +272,7 @@ A aplicação possui finalidade acadêmica e não representa um sistema oficial 
 
 O IncluiSport foi desenvolvido como um MVP acadêmico e apresenta algumas limitações:
 
-- Execução e testes realizados em ambiente local.
+- Aplicação executada em ambiente local, sem implantação em produção.
 - Utilização de dados fictícios.
 - Ausência de validação com usuários reais da instituição.
 - Escopo concentrado na gestão de atletas e nos indicadores básicos.
@@ -273,7 +284,7 @@ O IncluiSport conta com uma suíte de testes automatizados
 desenvolvida com Pytest, com o objetivo de verificar o
 funcionamento das principais funcionalidades do sistema.
 
-### Resultados
+### Resultados iniciais (40 testes)
 
 | Categoria | Testes | Aprovados |
 |---|---:|---:|
@@ -302,6 +313,42 @@ Também foi confirmado o funcionamento da aplicação com
 o modo debug desabilitado e a preservação dos indicadores
 do banco de dados original.
 
+### Ampliação dos testes automatizados
+
+Foram acrescentados seis testes para verificar o comportamento das rotas de edição e exclusão em situações inválidas:
+
+- Edição de atleta inexistente (HTTP 404).
+- Edição com nome vazio.
+- Edição com data de nascimento futura.
+- Exclusão de atleta inexistente, preservando os demais registros.
+- Tentativa de exclusão pelo método GET (HTTP 405).
+- Edição com status inválido.
+
+| Categoria | Testes | Aprovados |
+|---|---:|---:|
+| Rotas | 4 | 4 |
+| Gestão de atletas | 14 | 14 |
+| Validação de dados | 11 | 11 |
+| Paginação | 6 | 6 |
+| Indicadores | 7 | 7 |
+| Persistência | 4 | 4 |
+| **Total** | **46** | **46** |
+
+A quantidade de testes aumentou 15%, com aprovação de todos os cenários executados.
+
+### Integração contínua (CI)
+
+O GitHub Actions foi configurado para executar os testes automaticamente em pushes e pull requests direcionados à branch `main`, além de permitir execução manual. O fluxo utiliza Linux e Python 3.12, instala e verifica as dependências e executa o Pytest.
+
+| Execução | Ambiente | Resultado | Tempo do Pytest |
+|---|---|---|---:|
+| Primeira execução da CI (`7f7ac9b`) | Linux, Python 3.12.16 | 40/40 | 0,61 s |
+| Suíte ampliada | Windows, Python 3.12.11 | 46/46 | 0,72 s |
+| Suíte ampliada (`f0245b1`) | Linux, Python 3.12.16 | 46/46 | 0,77 s |
+
+As execuções utilizaram Pytest 8.4.2. Os resultados demonstram aprovação dos cenários testados nos dois ambientes, sem representar certificação integral de segurança ou acessibilidade.
+
+- [Histórico de execuções do GitHub Actions](https://github.com/FernandaSoler/IncluiSport/actions/workflows/tests.yml)
 
 ### Como executar os testes
 
@@ -320,7 +367,7 @@ python -m pytest tests/ -q
 Os testes utilizam bancos de dados SQLite temporários,
 isolados do banco de dados original da aplicação.
 
-Após a execução dos testes, foi confirmado que os
+Na conferência realizada após a suíte inicial de 40 testes, foi confirmado que os
 indicadores do banco original permaneceram inalterados,
 com 503 atletas fictícios, sendo 403 ativos e 100 inativos.
 
@@ -328,6 +375,7 @@ com 503 atletas fictícios, sendo 403 ativos e 100 inativos.
 
 - [Relatório de testes](docs/relatorio_testes.md)
 - [Evidências dos testes automatizados](Evidencias/07_Testes_Automatizados/)
+- [Evidências da publicação e integração contínua](Evidencias/08_Publicacao_GitHub/)
 
 ## 13. Melhorias futuras
 
@@ -339,22 +387,20 @@ com 503 atletas fictícios, sendo 403 ativos e 100 inativos.
 - Implementação de autenticação e controle de acesso.
 - Aprimoramento dos recursos de acessibilidade.
 - Ampliação da cobertura dos testes automatizados.
-- Implementação de integração contínua (CI) com GitHub Actions.
 - Realização de testes de usabilidade com usuários reais.
 - Adequação do sistema para implantação em ambiente
   de produção.
 
-
 ## 14. Status do projeto
 
-MVP desenvolvido e testado em ambiente local.
+MVP desenvolvido e testado em ambiente local, com código-fonte publicado em repositório público no GitHub e integração contínua configurada.
 
 O sistema possui funcionalidades de cadastro, consulta,
 edição, exclusão, pesquisa, filtragem, paginação e
 acompanhamento de indicadores de atletas.
 
 Foram realizados testes manuais e automatizados, com
-aprovação dos 40 cenários automatizados implementados.
+aprovação dos 46 cenários automatizados nos ambientes Windows e Linux.
 
 O projeto foi desenvolvido para fins acadêmicos, com base
 em pesquisa documental e utilização de dados fictícios,

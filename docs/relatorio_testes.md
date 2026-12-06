@@ -18,7 +18,7 @@ O projeto foi desenvolvido com base em pesquisa documental, utilizando dados fic
 
 ## 3. Ambiente de testes
 
-Os testes foram realizados em ambiente local, utilizando as seguintes ferramentas e tecnologias:
+Os testes manuais foram realizados em ambiente local, utilizando as seguintes ferramentas e tecnologias:
 
 - Sistema operacional: Windows
 - Editor de código: Visual Studio Code
@@ -40,23 +40,53 @@ Para os testes de desempenho em condições de conexão limitada, foi criado um 
 - Perda de pacotes: 0%
 - Cache do navegador desabilitado
 
+### 3.1. Ambiente de testes automatizados
+
+Os testes automatizados foram executados em dois ambientes distintos:
+
+| Configuração | Ambiente local | GitHub Actions |
+|---|---|---|
+| Sistema operacional | Windows | Linux |
+| Python | 3.12.11 | 3.12.16 |
+| Pytest | 8.4.2 | 8.4.2 |
+| Framework | Flask | Flask |
+| Banco de dados | SQLite | SQLite |
+| Tipo de execução | Local | Integração contínua |
+| Data de validação | 06/12/2026 | 06/12/2026 |
+
+Os testes utilizaram bancos de dados temporários,
+isolados do banco de dados original da aplicação,
+com dados exclusivamente fictícios.
+
 ## 4. Organização das evidências
 
 As evidências foram registradas por meio de capturas de
-tela durante a execução dos testes e organizadas nas
-seguintes categorias:
+tela durante a execução dos testes, a publicação do
+projeto e a configuração da integração contínua.
 
-- Testes funcionais;
-- Testes de validação;
-- Testes de acessibilidade;
-- Testes de desempenho;
-- Testes de indicadores;
-- Testes de persistência;
-- Testes automatizados.
+Os arquivos foram organizados nas seguintes categorias:
+
+| Pasta | Conteúdo |
+|---|---|
+| 01_Testes_Funcionais | Testes das funcionalidades do sistema |
+| 02_Testes_Validacao | Validação dos campos e regras de negócio |
+| 03_Testes_Acessibilidade | Responsividade, navegação por teclado, ampliação e contraste |
+| 04_Testes_Desempenho | Medições de carregamento e simulação de rede limitada |
+| 05_Testes_Indicadores | Atualização e consistência dos indicadores |
+| 06_Testes_Persistencia | Preservação dos dados após reinicialização |
+| 07_Testes_Automatizados | Execuções do Pytest e validação das funcionalidades |
+| 08_Publicacao_GitHub | Publicação do repositório e integração contínua |
 
 As imagens estão armazenadas na pasta Evidencias,
 localizada na raiz do projeto, permitindo a consulta
 e a verificação dos resultados obtidos.
+
+[Consultar todas as evidências](../Evidencias/)
+
+As evidências também integram a documentação do projeto
+disponibilizada no repositório público do GitHub.
+
+[Repositório IncluiSport](https://github.com/FernandaSoler/IncluiSport)
 
 ## 5. Testes funcionais
 
@@ -513,40 +543,318 @@ de segurança para implantação em ambiente de produção.
 - [Testes após melhorias de segurança](../Evidencias/07_Testes_Automatizados/09_Pytest_Apos_Melhorias_Seguranca.png)
 - [Flask com modo debug desabilitado](../Evidencias/07_Testes_Automatizados/10_Flask_Debug_Desabilitado.png)
 
+### 11.9. Ampliação dos testes automatizados
+
+Após a publicação inicial do projeto no GitHub,
+foram identificadas oportunidades de ampliar os
+cenários de testes relacionados às operações de
+edição e exclusão de atletas.
+
+Foram implementados seis novos testes automatizados,
+com o objetivo de verificar o comportamento do sistema
+em situações inválidas e contribuir para a integridade
+dos dados armazenados.
+
+Os novos testes foram adicionados ao arquivo
+`tests/test_atletas.py`, preservando os testes
+anteriormente desenvolvidos.
+
+| ID | Cenário de teste | Resultado esperado | Situação |
+|---|---|---|---|
+| TAT41 | Edição de atleta inexistente | Retornar o código HTTP 404 | Aprovado |
+| TAT42 | Edição com nome vazio | Rejeitar a alteração e preservar o nome original | Aprovado |
+| TAT43 | Edição com data de nascimento futura | Rejeitar a alteração e preservar a data original | Aprovado |
+| TAT44 | Exclusão de atleta inexistente | Não informar sucesso indevidamente e preservar os demais registros | Aprovado |
+| TAT45 | Tentativa de exclusão pelo método GET | Retornar o código HTTP 405 e preservar o registro | Aprovado |
+| TAT46 | Edição com status inválido | Rejeitar a alteração e preservar o status original | Aprovado |
+
+Nos testes de edição com informações inválidas,
+a aplicação retornou o formulário com código HTTP 200,
+conforme o comportamento implementado nas rotas.
+
+Além da conferência do código de resposta HTTP,
+foram realizadas consultas ao banco de dados de testes
+para verificar a preservação das informações originais.
+
+Os resultados demonstraram que as operações inválidas
+avaliadas não comprometeram os registros existentes.
+
+### 11.10. Resultados após a ampliação dos testes
+
+Inicialmente, foram executados apenas os testes
+relacionados à gestão de atletas, utilizando o comando:
+
+    python -m pytest tests/test_atletas.py -v
+
+Resultado obtido:
+
+- Testes executados: 14
+- Testes aprovados: 14
+- Testes reprovados: 0
+- Taxa de aprovação: 100%
+- Tempo de execução: 0,34 segundo
+
+Após a aprovação dos novos cenários, foi realizada
+uma nova execução completa dos testes do IncluiSport:
+
+    python -m pytest tests/ -v
+
+Os resultados foram organizados na tabela abaixo:
+
+| Categoria | Executados | Aprovados | Reprovados |
+|---|---:|---:|---:|
+| Rotas | 4 | 4 | 0 |
+| Gestão de atletas | 14 | 14 | 0 |
+| Validação de dados | 11 | 11 | 0 |
+| Paginação | 6 | 6 | 0 |
+| Indicadores | 7 | 7 | 0 |
+| Persistência | 4 | 4 | 0 |
+| **Total** | **46** | **46** | **0** |
+
+#### Resultado geral
+
+| Indicador | Resultado |
+|---|---:|
+| Quantidade inicial de testes | 40 |
+| Novos testes implementados | 6 |
+| Quantidade atual de testes | 46 |
+| Testes aprovados | 46 |
+| Testes reprovados | 0 |
+| Taxa de aprovação | 100% |
+| Aumento na quantidade de testes | 15% |
+| Tempo de execução completa | 0,72 segundo |
+
+A ampliação dos testes permitiu avaliar novos cenários
+de erro sem comprometer o funcionamento das
+funcionalidades anteriormente testadas.
+
+Os 40 testes iniciais permaneceram aprovados,
+assim como os seis novos testes implementados.
+
+#### Evidências
+
+- [Execução dos 14 testes de atletas](../Evidencias/07_Testes_Automatizados/12_Pytest_Atletas_Ampliado.png)
+- [Execução completa dos 46 testes](../Evidencias/07_Testes_Automatizados/13_Pytest_Execucao_Completa_46.png)
+
+### 11.11. Implementação da integração contínua
+
+Com o objetivo de aprimorar o processo de desenvolvimento,
+versionamento e validação do IncluiSport, foi configurada
+a integração contínua (Continuous Integration - CI)
+por meio do GitHub Actions.
+
+A integração contínua permite executar automaticamente
+os testes do projeto após alterações no código-fonte,
+facilitando a identificação de possíveis falhas.
+
+A configuração foi realizada no arquivo:
+
+    .github/workflows/tests.yml
+
+O fluxo de trabalho foi configurado para executar
+nas seguintes situações:
+
+- Envio de alterações para a branch main (push).
+- Solicitações de integração direcionadas à branch main
+  (pull request).
+- Execução manual pelo GitHub Actions.
+
+#### Etapas do fluxo de trabalho
+
+| Etapa | Descrição |
+|---|---|
+| 1 | Obter o código-fonte do repositório |
+| 2 | Configurar o ambiente Python 3.12 |
+| 3 | Instalar as dependências do projeto |
+| 4 | Verificar a consistência das dependências |
+| 5 | Executar os testes automatizados com Pytest |
+| 6 | Disponibilizar os resultados da execução |
+
+O ambiente utilizado pelo GitHub Actions foi configurado
+com sistema operacional Linux, permitindo validar
+os testes em um ambiente diferente daquele utilizado
+durante o desenvolvimento local.
+
+Na primeira execução da integração contínua,
+os 40 testes existentes foram aprovados.
+
+Após a implementação dos seis novos testes,
+uma nova execução automática foi realizada,
+resultando na aprovação dos 46 cenários.
+
+#### Resultados da integração contínua
+
+| Indicador | Primeira execução | Execução ampliada |
+|---|---:|---:|
+| Testes executados | 40 | 46 |
+| Testes aprovados | 40 | 46 |
+| Testes reprovados | 0 | 0 |
+| Taxa de aprovação | 100% | 100% |
+| Tempo de execução do Pytest | 0,61 s | 0,77 s |
+
+A configuração da integração contínua contribui
+para a manutenção do projeto, permitindo verificar
+automaticamente os cenários implementados sempre
+que novas alterações forem publicadas.
+
+Também foi incluído no README um indicador visual
+(badge) que apresenta a situação da execução
+do fluxo de testes automatizados.
+
+#### Versionamento das melhorias
+
+| SHA | Descrição |
+|---|---|
+| 7f7ac9b | Configuração da execução automatizada dos testes com Pytest |
+| 0a424cc | Inclusão dos badges de tecnologias e integração contínua no README |
+| f0245b1 | Inclusão dos testes de validação das rotas de edição e exclusão |
+
+[Consultar histórico de commits](https://github.com/FernandaSoler/IncluiSport/commits/main/)
+
+[Consultar GitHub Actions](https://github.com/FernandaSoler/IncluiSport/actions)
+
+[Consultar configuração do fluxo de trabalho](../.github/workflows/tests.yml)
+
+### 11.12. Comparação dos resultados entre ambientes
+
+Após a ampliação dos testes, foi possível comparar
+os resultados obtidos no ambiente local Windows
+e no ambiente Linux disponibilizado pelo GitHub Actions.
+
+| Indicador | Windows - Local | Linux - GitHub Actions |
+|---|---|---|
+| Python | 3.12.11 | 3.12.16 |
+| Pytest | 8.4.2 | 8.4.2 |
+| Testes executados | 46 | 46 |
+| Testes aprovados | 46 | 46 |
+| Testes reprovados | 0 | 0 |
+| Taxa de aprovação | 100% | 100% |
+| Tempo de execução | 0,72 s | 0,77 s |
+
+Os resultados demonstraram que todos os cenários
+automatizados foram aprovados nos dois ambientes
+avaliados.
+
+A diferença de 0,05 segundo entre os tempos registrados
+não comprometeu os resultados dos testes.
+
+Como as execuções ocorreram em ambientes distintos,
+com diferentes recursos computacionais, os tempos
+apresentados não devem ser interpretados como uma
+comparação definitiva de desempenho entre sistemas
+operacionais.
+
+A validação em dois ambientes contribuiu para verificar
+a compatibilidade dos cenários automatizados e aumentar
+a confiabilidade das funcionalidades avaliadas.
+
+Os resultados não representam cobertura integral
+do código-fonte, certificação de segurança ou
+conformidade completa com requisitos de acessibilidade.
+
+### 11.13. Evidências da publicação e integração contínua
+
+As evidências relacionadas à publicação do IncluiSport
+e à configuração da integração contínua foram organizadas
+na pasta `Evidencias/08_Publicacao_GitHub/`.
+
+| ID | Evidência | Arquivo |
+|---|---|---|
+| TG01 | Publicação do repositório | 01_Evidencia_Repositorio_GitHub.png |
+| TG02 | Execução do GitHub Actions | 02_GitHub_Actions_Execucao.png |
+| TG03 | Aprovação dos 40 testes iniciais no GitHub Actions | 03_GitHub_Actions_Testes_Aprovados.png |
+| TG04 | Inclusão dos badges no README | 04_README_Badges.png |
+| TG05 | Aprovação dos 46 testes no GitHub Actions | 05_GitHub_Actions_46_Testes_Aprovados.png |
+
+[Consultar evidências da publicação no GitHub](../Evidencias/08_Publicacao_GitHub/)
+
+O código-fonte, a documentação, os testes automatizados
+e as evidências do projeto estão disponibilizados
+no repositório público:
+
+https://github.com/FernandaSoler/IncluiSport
+
+A publicação do código-fonte no GitHub possui finalidade
+acadêmica e não representa a implantação da aplicação
+em ambiente de produção ou sua utilização oficial
+pela Associação Paraolímpica de Campinas.
+
 ## 12. Conclusão
 
 O desenvolvimento do IncluiSport permitiu colocar em prática
 os conhecimentos adquiridos ao longo do curso, envolvendo
 levantamento de requisitos, prototipação, desenvolvimento
-de sistemas, banco de dados, acessibilidade e testes de
-software.
+de sistemas, banco de dados, acessibilidade, testes de
+software, versionamento de código e integração contínua.
 
 Durante o desenvolvimento, foram realizados testes manuais
 e automatizados para avaliar as funcionalidades do sistema,
 a validação dos dados, a acessibilidade, o desempenho,
 a paginação, os indicadores e a persistência das informações.
 
-Na etapa de automação, foram desenvolvidos 40 testes com
-o framework Pytest, todos aprovados nas execuções realizadas.
+Na etapa inicial de automação, foram desenvolvidos
+40 testes utilizando o framework Pytest, todos aprovados
+nas execuções realizadas.
 
-Também foi verificado que os indicadores do banco de dados
-original permaneceram inalterados após a execução dos
-testes automatizados.
+Posteriormente, foram acrescentados seis novos testes
+voltados à validação das operações de edição e exclusão
+de atletas em situações inválidas, totalizando 46 testes
+automatizados.
 
-Os resultados obtidos foram satisfatórios considerando
-o escopo proposto para o MVP, demonstrando o funcionamento
-das funcionalidades implementadas em ambiente local.
+A ampliação dos testes representou um aumento de 15%
+na quantidade de cenários avaliados, mantendo a taxa
+de aprovação de 100%.
+
+Também foi verificado, durante a etapa inicial de testes
+automatizados, que os indicadores do banco de dados
+original permaneceram inalterados após as execuções,
+conforme a configuração de isolamento dos testes.
+
+A publicação do projeto no GitHub possibilitou organizar
+o código-fonte, registrar o histórico de desenvolvimento
+e disponibilizar a documentação e as evidências
+produzidas ao longo do trabalho.
+
+A implementação da integração contínua por meio do
+GitHub Actions permitiu automatizar a execução dos
+testes após a publicação de alterações no repositório.
+
+Os 46 testes foram aprovados tanto no ambiente local
+Windows quanto no ambiente Linux do GitHub Actions,
+demonstrando resultados satisfatórios nos cenários
+automatizados avaliados.
+
+Os resultados obtidos foram considerados satisfatórios
+dentro do escopo proposto para o MVP, contribuindo para
+a confiabilidade das funcionalidades implementadas
+e para a identificação de oportunidades de melhoria.
 
 O projeto foi desenvolvido com base em pesquisa documental,
-utilizando dados fictícios, sem validação direta com os
-usuários da instituição.
+utilizando dados fictícios, sem a participação direta
+ou validação com os usuários da Associação Paraolímpica
+de Campinas.
 
-Como melhorias futuras, destacam-se a implementação de
-novas funcionalidades, a geração de relatórios, a exportação
-de dados, a ampliação dos indicadores, o aprimoramento da
-acessibilidade, a ampliação dos testes automatizados e a
-realização de testes de usabilidade com usuários reais.
+Como melhorias futuras, destacam-se a implementação
+do controle de frequência e participação dos atletas,
+a geração de relatórios, a exportação de dados,
+a ampliação dos indicadores, a implementação de
+autenticação e controle de acesso, o aprimoramento
+da acessibilidade, a ampliação dos testes automatizados
+e a realização de testes de usabilidade com usuários reais.
+
+A aprovação dos testes realizados não representa
+uma garantia de ausência de falhas, sendo necessárias
+novas avaliações antes de uma eventual implantação
+em ambiente de produção.
+
+Além dos conhecimentos técnicos adquiridos, o desenvolvimento
+do projeto possibilitou compreender a importância da
+organização, da documentação, do versionamento e da
+validação contínua durante o desenvolvimento de software.
 
 O IncluiSport representa uma oportunidade de aplicar a
 tecnologia como ferramenta de organização, inclusão e
-incentivo à prática esportiva.
+incentivo à prática esportiva, demonstrando como os
+conhecimentos adquiridos ao longo do curso podem ser
+utilizados na construção de soluções voltadas às
+necessidades da sociedade.

@@ -1,1 +1,327 @@
-Classificação preliminar das capturas originais da conversa. Conferir nomes e resultados antes de usar no relatório. As capturas de persistência mostram o estado dos dados, mas não comprovam sozinhas a reinicialização. Testes de acessibilidade visual não comprovam conformidade WCAG.
+============================================================
+                       INCLUISPORT
+              DOCUMENTAÇÃO DAS EVIDÊNCIAS
+============================================================
+
+Projeto: IncluiSport
+Autora: Fernanda Noguera Soler
+Curso: Análise e Desenvolvimento de Sistemas
+Ano: 2026
+
+Organização de referência:
+Associação Paraolímpica de Campinas (APC)
+
+Repositório:
+https://github.com/FernandaSoler/IncluiSport
+
+============================================================
+1. OBJETIVO
+============================================================
+
+Esta pasta reúne as evidências produzidas durante o
+desenvolvimento, os testes, a validação e a publicação
+do sistema IncluiSport.
+
+As evidências foram organizadas por categoria, facilitando
+a consulta dos resultados e o acompanhamento das etapas
+realizadas ao longo do projeto.
+
+Todos os dados de atletas utilizados durante os testes
+são fictícios e possuem finalidade exclusivamente acadêmica.
+
+============================================================
+2. ORGANIZAÇÃO DAS PASTAS
+============================================================
+
+01_Testes_Funcionais
+------------------------------------------------------------
+Evidências relacionadas ao funcionamento das principais
+funcionalidades do sistema:
+
+- Cadastro de atletas.
+- Consulta de registros.
+- Pesquisa por nome.
+- Edição de informações.
+- Confirmação de exclusão.
+- Exclusão de registros.
+- Paginação.
+- Navegação entre páginas.
+
+02_Testes_Validacao
+------------------------------------------------------------
+Evidências relacionadas às regras de validação dos dados:
+
+- Preenchimento dos campos obrigatórios.
+- Validação das informações cadastradas.
+- Validação da data de nascimento.
+- Preenchimento opcional do telefone.
+- Cadastro com informações válidas.
+
+03_Testes_Acessibilidade
+------------------------------------------------------------
+Evidências relacionadas à acessibilidade e à usabilidade:
+
+- Responsividade da interface.
+- Visualização em dispositivos móveis.
+- Cadastro de atletas em dispositivos móveis.
+- Navegação por teclado.
+- Identificação visual do foco.
+- Acesso direto ao conteúdo principal.
+- Ampliação da interface em 200%.
+- Análise de contraste.
+- Melhorias no contraste do foco do cabeçalho.
+
+04_Testes_Desempenho
+------------------------------------------------------------
+Evidências relacionadas ao desempenho da aplicação:
+
+- Carregamento das páginas em rede normal.
+- Carregamento das páginas em rede limitada.
+- Configuração do perfil de rede.
+- Consulta de uma base com 502 atletas fictícios.
+- Pesquisa de registros.
+- Paginação.
+- Carregamento dos formulários.
+
+05_Testes_Indicadores
+------------------------------------------------------------
+Evidências relacionadas à atualização e à consistência
+dos indicadores apresentados na página inicial:
+
+- Total de atletas cadastrados.
+- Total de atletas ativos.
+- Total de atletas inativos.
+- Atualização após cadastro.
+- Atualização após exclusão.
+- Inclusão de 500 atletas fictícios.
+- Inativação de atleta.
+- Reativação de atleta.
+
+06_Testes_Persistencia
+------------------------------------------------------------
+Evidências relacionadas à manutenção dos dados armazenados
+no banco de dados SQLite:
+
+- Conferência dos indicadores.
+- Consulta de registros existentes.
+- Conferência das informações cadastradas após a
+  reinicialização da aplicação.
+
+07_Testes_Automatizados
+------------------------------------------------------------
+Evidências relacionadas à execução dos testes automatizados
+desenvolvidos com o framework Pytest:
+
+- Testes das rotas.
+- Testes de gestão de atletas.
+- Testes de validação.
+- Testes de paginação.
+- Testes de indicadores.
+- Testes de persistência.
+- Execução completa dos 40 testes iniciais.
+- Execução resumida dos testes.
+- Revalidação após melhorias de segurança.
+- Funcionamento com o modo debug desabilitado.
+- Conferência dos indicadores do banco de dados original.
+- Ampliação dos testes de gestão de atletas.
+- Execução completa dos 46 testes automatizados.
+
+08_Publicacao_GitHub
+------------------------------------------------------------
+Evidências relacionadas à publicação do projeto e à
+implementação da integração contínua:
+
+- Publicação do repositório público.
+- Configuração e execução do GitHub Actions.
+- Aprovação dos 40 testes iniciais no ambiente Linux.
+- Inclusão dos badges no README.
+- Aprovação dos 46 testes no ambiente Linux.
+
+============================================================
+3. RESULTADOS DOS TESTES AUTOMATIZADOS
+============================================================
+
+Data de execução: 06/12/2026
+
+RESULTADOS POR CATEGORIA
+
+Categoria                 Inicial    Atual    Aprovados
+------------------------------------------------------------
+Rotas                           4        4            4
+Gestão de atletas               8       14           14
+Validação de dados             11       11           11
+Paginação                       6        6            6
+Indicadores                     7        7            7
+Persistência                    4        4            4
+------------------------------------------------------------
+TOTAL                          40       46           46
+
+Quantidade de novos testes: 6
+Aumento na quantidade de testes: 15%
+Testes reprovados na execução final: 0
+Taxa de aprovação: 100%
+
+============================================================
+4. RESULTADOS DAS EXECUÇÕES
+============================================================
+
+AMBIENTE LOCAL - WINDOWS
+
+Python: 3.12.11
+Pytest: 8.4.2
+
+Execução detalhada inicial:
+40 testes aprovados em 0,64 segundo.
+
+Execução resumida inicial:
+40 testes aprovados em 0,60 segundo.
+
+Revalidação após melhorias de segurança:
+40 testes aprovados em 1,65 segundo.
+
+Execução ampliada dos testes de atletas:
+14 testes aprovados em 0,34 segundo.
+
+Execução completa após ampliação:
+46 testes aprovados em 0,72 segundo.
+
+------------------------------------------------------------
+
+AMBIENTE DE INTEGRAÇÃO CONTÍNUA - LINUX
+
+Ferramenta: GitHub Actions
+Python: 3.12.16
+Pytest: 8.4.2
+
+Primeira execução:
+40 testes aprovados em 0,61 segundo.
+
+Execução após ampliação:
+46 testes aprovados em 0,77 segundo.
+
+Todos os cenários automatizados foram aprovados nos dois
+ambientes avaliados.
+
+============================================================
+5. INTEGRAÇÃO CONTÍNUA
+============================================================
+
+O projeto utiliza o GitHub Actions para executar
+automaticamente os testes desenvolvidos com Pytest.
+
+O fluxo de trabalho está configurado no arquivo:
+
+.github/workflows/tests.yml
+
+A execução ocorre nas seguintes situações:
+
+- Envio de alterações para a branch main.
+- Pull requests direcionados à branch main.
+- Execução manual pelo GitHub Actions.
+
+O histórico das execuções pode ser consultado em:
+
+https://github.com/FernandaSoler/IncluiSport/actions
+
+============================================================
+6. EVIDÊNCIAS COMPLEMENTARES
+============================================================
+
+TESTES AUTOMATIZADOS
+
+12_Pytest_Atletas_Ampliado.png
+Registro da execução dos 14 testes de gestão de atletas.
+
+13_Pytest_Execucao_Completa_46.png
+Registro da aprovação dos 46 testes no ambiente local.
+
+PUBLICAÇÃO NO GITHUB
+
+01_Evidencia_Repositorio_GitHub.png
+Registro da publicação do repositório.
+
+02_GitHub_Actions_Execucao.png
+Registro da execução da integração contínua.
+
+03_GitHub_Actions_Testes_Aprovados.png
+Registro da aprovação dos 40 testes iniciais no GitHub.
+
+04_README_Badges.png
+Registro dos indicadores visuais adicionados ao README.
+
+05_GitHub_Actions_46_Testes_Aprovados.png
+Registro da aprovação dos 46 testes no ambiente Linux.
+
+============================================================
+7. ÉTICA E PRIVACIDADE
+============================================================
+
+O IncluiSport foi desenvolvido com base em pesquisa
+documental, sem a participação direta da Associação
+Paraolímpica de Campinas.
+
+Os dados utilizados durante os testes são fictícios.
+
+O sistema possui finalidade acadêmica e não representa
+uma aplicação oficial da instituição.
+
+O banco de dados local da aplicação não é versionado
+no repositório público.
+
+Os testes automatizados utilizam bancos de dados
+temporários, isolados do banco de dados original.
+
+============================================================
+8. LIMITAÇÕES DAS EVIDÊNCIAS
+============================================================
+
+As evidências representam os resultados observados
+durante os cenários avaliados.
+
+As capturas de tela dos testes de persistência demonstram
+o estado dos dados nos momentos registrados, devendo ser
+interpretadas em conjunto com o procedimento descrito
+no relatório de testes.
+
+Os testes de acessibilidade representam uma avaliação
+inicial e não comprovam conformidade integral com as
+diretrizes WCAG 2.1, nível AA.
+
+A aprovação dos testes automatizados não representa
+cobertura integral do código-fonte, certificação de
+segurança ou garantia de ausência de falhas.
+
+Os testes de desempenho foram realizados em ambiente
+local, com dados fictícios e condições de rede simuladas.
+
+A publicação do código-fonte no GitHub não representa
+a implantação da aplicação em ambiente de produção.
+
+============================================================
+9. DOCUMENTAÇÃO COMPLEMENTAR
+============================================================
+
+README do projeto:
+../README.md
+
+Relatório detalhado dos testes:
+../docs/relatorio_testes.md
+
+Código-fonte e documentação:
+https://github.com/FernandaSoler/IncluiSport
+
+Histórico de commits:
+https://github.com/FernandaSoler/IncluiSport/commits/main/
+
+Histórico de integração contínua:
+https://github.com/FernandaSoler/IncluiSport/actions
+
+============================================================
+
+IncluiSport - Esporte, inclusão e oportunidades.
+
+Fernanda Noguera Soler
+Análise e Desenvolvimento de Sistemas
+2026
+
+============================================================
