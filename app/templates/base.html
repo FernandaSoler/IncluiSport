@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}IncluiSport{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Recurso de acessibilidade -->
+    <a href="#conteudo" class="skip-link">
+        Ir para o conteúdo principal
+    </a>
+
+    <!-- Cabeçalho -->
+    <header class="cabecalho">
+        <div class="container">
+
+            <div class="marca">
+                <span class="logo">IncluiSport</span>
+                <p>Esporte, inclusão e oportunidades</p>
+            </div>
+
+            <nav aria-label="Menu principal">
+                <a href="/">Início</a>
+                <a href="{{ url_for('main.atletas') }}">Atletas</a>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main id="conteudo" class="container" tabindex="-1">
+
+        <!-- Mensagens do sistema -->
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+
+            {% if mensagens %}
+                {% for categoria, mensagem in mensagens %}
+
+                    <div class="alerta {{ categoria }}"
+                         role="{{ 'alert' if categoria == 'error' else 'status' }}">
+                        {{ mensagem }}
+                    </div>
+
+                {% endfor %}
+            {% endif %}
+
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="rodape">
+        <div class="container">
+            <p>IncluiSport &copy; 2026</p>
+            <p>Projeto acadêmico - Análise e Desenvolvimento de Sistemas</p>
+        </div>
+    </footer>
+
+</body>
+</html>

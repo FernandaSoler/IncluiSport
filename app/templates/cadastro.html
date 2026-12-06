@@ -1,0 +1,157 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Cadastro de atleta | IncluiSport
+{% endblock %}
+
+{% block content %}
+
+<section class="formulario-container">
+
+    <h1>
+        {% if atleta %}
+            Editar atleta
+        {% else %}
+            Cadastro de atleta
+        {% endif %}
+    </h1>
+
+    <p>
+        Preencha os dados abaixo.
+        Os campos com * são obrigatórios.
+    </p>
+
+    <form method="POST" class="formulario">
+
+        <!-- Nome completo -->
+        <div class="campo">
+
+            <label for="nome">
+                Nome completo *
+            </label>
+
+            <input
+                type="text"
+                id="nome"
+                name="nome"
+                maxlength="150"
+                placeholder="Digite o nome do atleta"
+                value="{{ request.form.get('nome', atleta.nome if atleta else '') }}"
+                required
+            >
+
+        </div>
+
+        <!-- Data de nascimento -->
+        <div class="campo">
+
+            <label for="data_nascimento">
+                Data de nascimento *
+            </label>
+
+            <input
+                type="date"
+                id="data_nascimento"
+                name="data_nascimento"
+                value="{{ request.form.get('data_nascimento', atleta.data_nascimento.isoformat() if atleta else '') }}"
+                required
+            >
+
+        </div>
+
+        <!-- Telefone -->
+        <div class="campo">
+
+            <label for="telefone">
+                Telefone (opcional)
+            </label>
+
+            <input
+                type="tel"
+                id="telefone"
+                name="telefone"
+                maxlength="20"
+                placeholder="(19) 99999-9999"
+                autocomplete="tel"
+                value="{{ request.form.get('telefone', (atleta.telefone or '') if atleta else '') }}"
+            >
+
+        </div>
+
+        <!-- Modalidade esportiva -->
+        <div class="campo">
+
+            <label for="modalidade">
+                Modalidade esportiva *
+            </label>
+
+            <input
+                type="text"
+                id="modalidade"
+                name="modalidade"
+                maxlength="100"
+                placeholder="Digite a modalidade esportiva"
+                value="{{ request.form.get('modalidade', atleta.modalidade if atleta else '') }}"
+                required
+            >
+
+        </div>
+
+        <!-- Status do atleta -->
+        <div class="campo">
+
+            <label for="status">
+                Status *
+            </label>
+
+            {% set status_atual = request.form.get(
+                'status', atleta.status if atleta else 'Ativo'
+            ) %}
+
+            <select id="status" name="status" required>
+
+                <option value="Ativo"
+                    {% if status_atual == 'Ativo' %}
+                        selected
+                    {% endif %}>
+                    Ativo
+                </option>
+
+                <option value="Inativo"
+                    {% if status_atual == 'Inativo' %}
+                        selected
+                    {% endif %}>
+                    Inativo
+                </option>
+
+            </select>
+
+        </div>
+
+        <!-- Botões do formulário -->
+        <div class="botoes">
+
+            <button type="submit"
+                    class="botao primario">
+
+                {% if atleta %}
+                    Salvar alterações
+                {% else %}
+                    Salvar atleta
+                {% endif %}
+
+            </button>
+
+            <a href="{{ url_for('main.atletas') }}"
+               class="botao secundario">
+                Cancelar
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

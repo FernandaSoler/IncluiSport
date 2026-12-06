@@ -1,0 +1,1 @@
+Classificação preliminar das capturas originais da conversa. Conferir nomes e resultados antes de usar no relatório. As capturas de persistência mostram o estado dos dados, mas não comprovam sozinhas a reinicialização. Testes de acessibilidade visual não comprovam conformidade WCAG.

@@ -1,0 +1,203 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Atletas | IncluiSport
+{% endblock %}
+
+{% block content %}
+
+<section class="listagem-container">
+
+    <div class="cabecalho-pagina">
+
+        <h1>Atletas cadastrados</h1>
+
+        <a href="{{ url_for('main.cadastrar') }}"
+           class="botao primario">
+            + Novo atleta
+        </a>
+
+    </div>
+
+    <p>
+        Consulte e gerencie os atletas cadastrados
+        no IncluiSport.
+    </p>
+
+    <!-- Pesquisa de atletas -->
+    <form method="GET"
+          action="{{ url_for('main.atletas') }}"
+          class="form-pesquisa"
+          role="search">
+
+        <label for="busca">
+            Pesquisar atleta
+        </label>
+
+        <div class="pesquisa">
+
+            <input
+                type="search"
+                id="busca"
+                name="busca"
+                placeholder="Digite o nome do atleta"
+                value="{{ request.args.get('busca', '') }}"
+            >
+
+            <button type="submit"
+                    class="botao primario">
+                Pesquisar
+            </button>
+
+            <a href="{{ url_for('main.atletas') }}"
+               class="botao secundario">
+                Limpar
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- Listagem dos atletas -->
+    {% if paginacao.items %}
+
+        <div class="tabela-container">
+
+            <table class="tabela">
+
+                <caption>
+                    Relação de atletas cadastrados
+                </caption>
+
+                <thead>
+
+                    <tr>
+                        <th scope="col">Nome</th>
+                        <th scope="col">Nascimento</th>
+                        <th scope="col">Telefone</th>
+                        <th scope="col">Modalidade</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for atleta in paginacao.items %}
+
+                    <tr>
+
+                        <td>{{ atleta.nome }}</td>
+
+                        <td>
+                            {{ atleta.data_nascimento.strftime('%d/%m/%Y') }}
+                        </td>
+
+                        <td>
+                            {{ atleta.telefone or 'Não informado' }}
+                        </td>
+
+                        <td>{{ atleta.modalidade }}</td>
+
+                        <td>
+
+                            <span class="status {{ atleta.status|lower }}">
+                                {{ atleta.status }}
+                            </span>
+
+                        </td>
+
+                        <td class="acoes">
+
+                            <a href="{{ url_for('main.editar', atleta_id=atleta.id) }}"
+                               class="botao editar"
+                               aria-label="Editar {{ atleta.nome }}">
+                                Editar
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('main.excluir', atleta_id=atleta.id) }}"
+                                onsubmit="return confirm('Deseja realmente excluir este atleta?');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="botao excluir"
+                                    aria-label="Excluir {{ atleta.nome }}"
+                                >
+                                    Excluir
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Paginação -->
+        <nav class="paginacao"
+             aria-label="Paginação dos atletas">
+
+            {% if paginacao.has_prev %}
+
+                <a href="{{ url_for('main.atletas', pagina=paginacao.prev_num, busca=busca, status=status) }}"
+                   class="botao secundario">
+                    Anterior
+                </a>
+
+            {% endif %}
+
+            <span>
+                Página {{ paginacao.page }}
+                de {{ paginacao.pages }}
+            </span>
+
+            {% if paginacao.has_next %}
+
+                <a href="{{ url_for('main.atletas', pagina=paginacao.next_num, busca=busca, status=status) }}"
+                   class="botao secundario">
+                    Próxima
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+        <p class="total-registros">
+            Total de registros: {{ paginacao.total }}
+        </p>
+
+    {% else %}
+
+        <div class="estado-vazio">
+
+            <h2>Nenhum atleta encontrado</h2>
+
+            <p>
+                Não existem atletas cadastrados
+                ou nenhum registro corresponde à pesquisa.
+            </p>
+
+            <a href="{{ url_for('main.cadastrar') }}"
+               class="botao primario">
+                Cadastrar atleta
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

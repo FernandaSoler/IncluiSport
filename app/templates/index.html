@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Início | IncluiSport
+{% endblock %}
+
+{% block content %}
+
+<section class="boas-vindas">
+
+    <h1>Bem-vindo ao IncluiSport!</h1>
+
+    <p>
+        Sistema de gestão e acompanhamento de atletas,
+        promovendo a organização das informações e a
+        inclusão por meio do esporte.
+    </p>
+
+</section>
+
+<!-- Indicadores do sistema -->
+<section aria-labelledby="titulo-indicadores">
+
+    <h2 id="titulo-indicadores">
+        Indicadores gerais
+    </h2>
+
+    <div class="indicadores">
+
+        <article class="card total">
+            <h3>Total de atletas</h3>
+            <p>{{ indicadores.total }}</p>
+        </article>
+
+        <article class="card ativos">
+            <h3>Atletas ativos</h3>
+            <p>{{ indicadores.ativos }}</p>
+        </article>
+
+        <article class="card inativos">
+            <h3>Atletas inativos</h3>
+            <p>{{ indicadores.inativos }}</p>
+        </article>
+
+    </div>
+
+</section>
+
+<!-- Acesso às funcionalidades -->
+<section class="acoes-rapidas">
+
+    <h2>Gestão de atletas</h2>
+
+    <p>
+        Cadastre, consulte e atualize as informações
+        dos atletas de forma simples e organizada.
+    </p>
+
+    <div class="botoes">
+
+        <a href="{{ url_for('main.cadastrar') }}"
+           class="botao primario">
+            + Cadastrar atleta
+        </a>
+
+        <a href="{{ url_for('main.atletas') }}"
+           class="botao secundario">
+            Consultar atletas
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}
