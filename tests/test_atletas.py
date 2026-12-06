@@ -148,3 +148,109 @@ def test_filtrar_atletas_por_status(client):
     assert resposta.status_code == 200
     assert "Ana Martins" in conteudo
     assert "Lucas Almeida" not in conteudo
+
+
+# Teste 9 - Edição de atleta inexistente
+def test_editar_atleta_inexistente(client):
+    resposta = client.get("/atletas/999999/editar")
+
+    assert resposta.status_code == 404
+
+
+# Teste 10 - Edição com nome vazio
+def test_editar_atleta_nome_vazio(client):
+    atleta = cadastrar_atleta(dados_atleta())
+    atleta_id = atleta.id
+
+    dados = dados_atleta()
+    dados["nome"] = ""
+
+    resposta = client.post(
+        f"/atletas/{atleta_id}/editar",
+        data=dados
+    )
+
+    assert resposta.status_code == 200
+
+    db.session.expire_all()
+    atleta_atualizado = db.session.get(Atleta, atleta_id)
+
+    assert atleta_atualizado.nome == "Ana Martins"
+
+
+# Teste 11 - Edição com data de nascimento futura
+def test_editar_atleta_data_futura(client):
+    atleta = cadastrar_atleta(dados_atleta())
+    atleta_id = atleta.id
+
+    dados = dados_atleta()
+    dados["data_nascimento"] = "2999-01-01"
+
+    resposta = client.post(
+        f"/atletas/{atleta_id}/editar",
+        data=dados
+    )
+
+    assert resposta.status_code == 200
+
+    db.session.expire_all()
+    atleta_atualizado = db.session.get(Atleta, atleta_id)
+
+    assert atleta_atualizado.data_nascimento == date(2000, 8, 15)
+
+
+# Teste 12 - Exclusão de atleta inexistente
+def test_excluir_atleta_inexistente(client):
+    atleta = cadastrar_atleta(dados_atleta())
+    atleta_id = atleta.id
+
+    resposta = client.post(
+        "/atletas/999999/excluir",
+        follow_redirects=True
+    )
+
+    assert resposta.status_code == 200
+    assert "Atleta excluído com sucesso!" not in resposta.get_data(
+        as_text=True
+    )
+
+    db.session.expire_all()
+
+    assert db.session.get(Atleta, atleta_id) is not None
+    assert Atleta.query.count() == 1
+
+
+# Teste 13 - Exclusão pelo método GET
+def test_excluir_atleta_metodo_get(client):
+    atleta = cadastrar_atleta(dados_atleta())
+    atleta_id = atleta.id
+
+    resposta = client.get(
+        f"/atletas/{atleta_id}/excluir"
+    )
+
+    assert resposta.status_code == 405
+
+    db.session.expire_all()
+
+    assert db.session.get(Atleta, atleta_id) is not None
+
+
+# Teste 14 - Edição com status inválido
+def test_editar_atleta_status_invalido(client):
+    atleta = cadastrar_atleta(dados_atleta())
+    atleta_id = atleta.id
+
+    dados = dados_atleta(status="Inválido")
+
+    resposta = client.post(
+        f"/atletas/{atleta_id}/editar",
+        data=dados
+    )
+
+    assert resposta.status_code == 200
+
+    db.session.expire_all()
+    atleta_atualizado = db.session.get(Atleta, atleta_id)
+
+    assert atleta_atualizado.status == "Ativo"
