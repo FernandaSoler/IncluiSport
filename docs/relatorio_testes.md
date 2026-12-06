@@ -16,6 +16,10 @@ Foram considerados aspectos relacionados ao cadastro, consulta, pesquisa, ediç�
 
 O projeto foi desenvolvido com base em pesquisa documental, utilizando dados fictícios para a realização dos testes, sem a participação direta da organização de referência.
 
+Também foram realizados testes automatizados de regressão
+e segurança, com o objetivo de verificar o funcionamento
+das funcionalidades após a implementação da proteção CSRF.
+
 ## 3. Ambiente de testes
 
 Os testes manuais foram realizados em ambiente local, utilizando as seguintes ferramentas e tecnologias:
@@ -58,11 +62,20 @@ Os testes utilizaram bancos de dados temporários,
 isolados do banco de dados original da aplicação,
 com dados exclusivamente fictícios.
 
+Durante a revisão técnica do MVP, também foram utilizadas
+as bibliotecas Flask-WTF 1.3.0 e WTForms 3.3.2.
+
+A suíte anterior de 46 testes foi aprovada nos ambientes
+Windows e Linux. A suíte ampliada de 55 testes foi aprovada
+no ambiente local Windows e aguarda validação no GitHub
+Actions durante o Pull Request.
+
 ## 4. Organização das evidências
 
 As evidências foram registradas por meio de capturas de
 tela durante a execução dos testes, a publicação do
-projeto e a configuração da integração contínua.
+projeto, a configuração da integração contínua e a
+revisão técnica do MVP.
 
 Os arquivos foram organizados nas seguintes categorias:
 
@@ -74,8 +87,9 @@ Os arquivos foram organizados nas seguintes categorias:
 | 04_Testes_Desempenho | Medições de carregamento e simulação de rede limitada |
 | 05_Testes_Indicadores | Atualização e consistência dos indicadores |
 | 06_Testes_Persistencia | Preservação dos dados após reinicialização |
-| 07_Testes_Automatizados | Execuções do Pytest e validação das funcionalidades |
+| 07_Testes_Automatizados | Execuções do Pytest, testes de regressão e segurança CSRF |
 | 08_Publicacao_GitHub | Publicação do repositório e integração contínua |
+| 09_Revisao_Tecnica_Pull_Request | Validação manual após revisão técnica e registros do processo de Pull Request |
 
 As imagens estão armazenadas na pasta Evidencias,
 localizada na raiz do projeto, permitindo a consulta
@@ -83,10 +97,14 @@ e a verificação dos resultados obtidos.
 
 [Consultar todas as evidências](../Evidencias/)
 
-As evidências também integram a documentação do projeto
+As evidências também integram a documentação do projeto,
 disponibilizada no repositório público do GitHub.
 
 [Repositório IncluiSport](https://github.com/FernandaSoler/IncluiSport)
+
+As evidências relacionadas à abertura do Pull Request
+e à validação dos 55 testes no GitHub Actions serão
+acrescentadas após a realização dessas etapas.
 
 ## 5. Testes funcionais
 
@@ -779,82 +797,404 @@ acadêmica e não representa a implantação da aplicação
 em ambiente de produção ou sua utilização oficial
 pela Associação Paraolímpica de Campinas.
 
+### 11.14. Revisão técnica do MVP e implementação da proteção CSRF
+
+Durante a revisão técnica do IncluiSport, foram
+analisados aspectos relacionados à arquitetura,
+organização do código, refatoração, legibilidade
+e segurança da aplicação.
+
+Foi identificada a oportunidade de implementar
+uma proteção adicional nas operações de cadastro,
+edição e exclusão de atletas.
+
+Para isso, foi utilizada a biblioteca Flask-WTF,
+responsável pela proteção contra Cross-Site
+Request Forgery (CSRF).
+
+As alterações realizadas foram:
+
+- Inclusão da biblioteca Flask-WTF nas dependências.
+- Configuração centralizada da proteção CSRF.
+- Inclusão de tokens nos formulários POST.
+- Configuração da validade dos tokens para 3.600 segundos.
+- Criação de uma função auxiliar reutilizável para
+  obtenção dos tokens durante os testes.
+- Adaptação dos testes automatizados existentes.
+- Criação de nove testes específicos de segurança.
+- Correção da mensagem de confirmação de exclusão.
+
+As alterações foram desenvolvidas na branch
+`revisao-tecnica-mvp`, preservando a versão
+principal do projeto.
+
+### 11.15. Testes de regressão após implementação CSRF
+
+Após a implementação da proteção CSRF, foram
+executados novamente os testes existentes para
+verificar se as funcionalidades anteriormente
+desenvolvidas continuavam funcionando corretamente.
+
+Inicialmente, foram executados os testes de
+gestão de atletas:
+
+    python -m pytest tests/test_atletas.py -v
+
+Resultado obtido:
+
+- Testes executados: 14.
+- Testes aprovados: 14.
+- Testes reprovados: 0.
+- Taxa de aprovação: 100%.
+- Tempo de execução: 0,87 segundo.
+
+Posteriormente, foi realizada a execução
+completa dos testes:
+
+    python -m pytest tests/ -v
+
+| Indicador | Resultado |
+|---|---:|
+| Testes executados | 46 |
+| Testes aprovados | 46 |
+| Testes reprovados | 0 |
+| Taxa de aprovação | 100% |
+| Tempo de execução | 0,87 segundo |
+
+A proteção CSRF permaneceu habilitada durante
+os testes de integração.
+
+Os resultados demonstraram que as funcionalidades
+avaliadas continuaram funcionando após a
+implementação da nova camada de segurança.
+
+### 11.16. Testes específicos de segurança CSRF
+
+Foram desenvolvidos nove testes automatizados
+no arquivo `tests/test_seguranca.py`.
+
+O objetivo foi verificar o comportamento da
+aplicação diante de solicitações com tokens
+ausentes, inválidos e válidos.
+
+| ID | Cenário de teste | Resultado esperado | Situação |
+|---|---|---|---|
+| TS01 | Cadastro sem token CSRF | HTTP 400 e nenhum cadastro realizado | Aprovado |
+| TS02 | Cadastro com token inválido | HTTP 400 e nenhum cadastro realizado | Aprovado |
+| TS03 | Cadastro com token válido | Permitir o cadastro | Aprovado |
+| TS04 | Edição sem token CSRF | HTTP 400 e preservação da modalidade original | Aprovado |
+| TS05 | Edição com token inválido | HTTP 400 e preservação da modalidade original | Aprovado |
+| TS06 | Edição com token válido | Permitir a alteração | Aprovado |
+| TS07 | Exclusão sem token CSRF | HTTP 400 e preservação do registro | Aprovado |
+| TS08 | Exclusão com token inválido | HTTP 400 e preservação do registro | Aprovado |
+| TS09 | Exclusão com token válido | Permitir a exclusão | Aprovado |
+
+Além da conferência dos códigos de resposta HTTP,
+foram realizadas consultas ao banco de dados
+temporário para verificar os efeitos das
+solicitações sobre os registros.
+
+#### Execução dos testes de segurança
+
+    python -m pytest tests/test_seguranca.py -v
+
+| Indicador | Resultado |
+|---|---:|
+| Testes executados | 9 |
+| Testes aprovados | 9 |
+| Testes reprovados | 0 |
+| Taxa de aprovação | 100% |
+| Tempo de execução | 0,23 segundo |
+
+Os resultados demonstraram que as solicitações
+sem token ou com token inválido foram rejeitadas,
+enquanto as solicitações com tokens válidos
+permitiram as operações correspondentes.
+
+### 11.17. Resultado consolidado dos testes automatizados
+
+Após a implementação dos nove testes de segurança,
+foi realizada uma nova execução completa da
+suíte de testes do IncluiSport.
+
+    python -m pytest tests/ -v
+
+| Categoria | Executados | Aprovados | Reprovados |
+|---|---:|---:|---:|
+| Rotas | 4 | 4 | 0 |
+| Gestão de atletas | 14 | 14 | 0 |
+| Validação de dados | 11 | 11 | 0 |
+| Paginação | 6 | 6 | 0 |
+| Indicadores | 7 | 7 | 0 |
+| Persistência | 4 | 4 | 0 |
+| Segurança CSRF | 9 | 9 | 0 |
+| **Total** | **55** | **55** | **0** |
+
+#### Ambiente de execução
+
+- Sistema operacional: Windows.
+- Python: 3.12.11.
+- Pytest: 8.4.2.
+- Flask-WTF: 1.3.0.
+- WTForms: 3.3.2.
+- Banco de dados: SQLite.
+- Ambiente virtual: .venv.
+- Data de execução: 06/12/2026.
+
+#### Resultado geral
+
+| Indicador | Resultado |
+|---|---:|
+| Quantidade inicial de testes | 40 |
+| Quantidade antes da revisão técnica | 46 |
+| Novos testes de segurança | 9 |
+| Quantidade atual de testes | 55 |
+| Testes aprovados | 55 |
+| Testes reprovados | 0 |
+| Taxa de aprovação | 100% |
+| Tempo de execução completa | 0,92 segundo |
+| Aumento em relação aos 46 testes | 19,57% |
+| Aumento em relação aos 40 testes iniciais | 37,5% |
+
+Os percentuais apresentados representam o
+crescimento da quantidade de testes automatizados,
+não a cobertura percentual do código-fonte.
+
+### 11.18. Evolução dos testes automatizados
+
+| Etapa | Ambiente | Testes aprovados | Tempo |
+|---|---|---:|---:|
+| Execução inicial | Windows | 40/40 | 0,64 s |
+| Execução resumida inicial | Windows | 40/40 | 0,60 s |
+| Melhorias iniciais de segurança | Windows | 40/40 | 1,65 s |
+| Primeira integração contínua | Linux | 40/40 | 0,61 s |
+| Ampliação dos testes | Windows | 46/46 | 0,72 s |
+| Ampliação dos testes na CI | Linux | 46/46 | 0,77 s |
+| Regressão após implementação CSRF | Windows | 46/46 | 0,87 s |
+| Testes específicos de segurança | Windows | 9/9 | 0,23 s |
+| Execução completa após revisão técnica | Windows | 55/55 | 0,92 s |
+
+Os tempos apresentados correspondem às execuções
+registradas em cada etapa do desenvolvimento.
+
+Como as condições de execução podem variar,
+esses resultados não representam uma comparação
+definitiva de desempenho entre os ambientes.
+
+### 11.19. Validação manual após revisão técnica
+
+Além dos testes automatizados, foi realizada
+uma validação manual da aplicação pelo navegador.
+
+O objetivo foi verificar se a implementação
+da proteção CSRF não comprometeu a utilização
+das funcionalidades existentes.
+
+| ID | Cenário avaliado | Situação |
+|---|---|---|
+| TR01 | Acesso à página inicial | Aprovado |
+| TR02 | Conferência dos indicadores | Aprovado |
+| TR03 | Listagem de atletas | Aprovado |
+| TR04 | Cadastro de atleta fictício | Aprovado |
+| TR05 | Pesquisa do atleta cadastrado | Aprovado |
+| TR06 | Edição da modalidade esportiva | Aprovado |
+| TR07 | Alteração do status | Aprovado |
+| TR08 | Exclusão do atleta utilizado no teste | Aprovado |
+| TR09 | Conferência dos indicadores após exclusão | Aprovado |
+
+Para essa validação, foi utilizado um registro
+fictício denominado Teste Revisao CSRF.
+
+Após a conclusão dos testes, o registro utilizado
+foi excluído e os indicadores retornaram aos
+valores anteriores ao cadastro.
+
+| Indicador | Antes da validação | Após a validação |
+|---|---:|---:|
+| Total de atletas | 503 | 503 |
+| Atletas ativos | 403 | 403 |
+| Atletas inativos | 100 | 100 |
+
+A validação manual apresentou resultados
+satisfatórios nos cenários avaliados.
+
+### 11.20. Evidências da revisão técnica
+
+As evidências dos testes realizados durante
+a revisão técnica estão disponíveis nos
+seguintes arquivos:
+
+- [Testes de atletas após CSRF](../Evidencias/07_Testes_Automatizados/14_Pytest_Atletas_Apos_CSRF.png)
+- [Regressão dos 46 testes](../Evidencias/07_Testes_Automatizados/15_Pytest_Regressao_46_Testes_CSRF.png)
+- [Testes específicos de segurança](../Evidencias/07_Testes_Automatizados/16_Pytest_Seguranca_CSRF.png)
+- [Execução completa dos 55 testes](../Evidencias/07_Testes_Automatizados/17_Pytest_Execucao_Completa_55.png)
+
+As evidências complementares da revisão técnica
+estão organizadas na pasta:
+
+[Consultar evidências da revisão técnica](../Evidencias/09_Revisao_Tecnica_Pull_Request/)
+
+A análise detalhada da arquitetura, refatoração,
+legibilidade e segurança está disponível no
+documento:
+
+[Relatório de revisão técnica](revisao_tecnica.md)
+
+### 11.21. Validação por meio de Pull Request
+
+As melhorias relacionadas à revisão técnica
+foram desenvolvidas em uma branch específica.
+
+- Branch de origem: revisao-tecnica-mvp.
+- Branch de destino: main.
+- Validação local: 55 testes aprovados.
+- Validação manual: concluída.
+- Link do Pull Request: pendente de abertura.
+- Validação no GitHub Actions: pendente.
+- Integração à branch main: pendente.
+
+Após a abertura do Pull Request, será realizada
+a conferência das alterações e dos resultados
+da integração contínua.
+
+As informações e evidências dessa etapa serão
+acrescentadas à documentação após sua realização.
+
+### 11.22. Considerações sobre a segurança
+
+A implementação da proteção CSRF contribuiu
+para melhorar a segurança das operações que
+realizam alterações nos registros dos atletas.
+
+Entretanto, os resultados obtidos não representam
+uma auditoria completa de segurança.
+
+A implementação de autenticação, controle de
+acesso, testes de expiração de tokens e outras
+avaliações específicas permanece como oportunidade
+de melhoria futura.
+
+O sistema continua sendo um MVP acadêmico,
+executado em ambiente local e utilizando
+exclusivamente dados fictícios.
+
 ## 12. Conclusão
 
-O desenvolvimento do IncluiSport permitiu colocar em prática
-os conhecimentos adquiridos ao longo do curso, envolvendo
-levantamento de requisitos, prototipação, desenvolvimento
-de sistemas, banco de dados, acessibilidade, testes de
-software, versionamento de código e integração contínua.
+O desenvolvimento do IncluiSport me permitiu colocar
+em prática os conhecimentos adquiridos ao longo
+do curso, envolvendo levantamento de requisitos,
+prototipação, desenvolvimento de sistemas, banco
+de dados, acessibilidade, segurança, testes de
+software, versionamento e integração contínua.
 
-Durante o desenvolvimento, foram realizados testes manuais
-e automatizados para avaliar as funcionalidades do sistema,
-a validação dos dados, a acessibilidade, o desempenho,
-a paginação, os indicadores e a persistência das informações.
+Durante o desenvolvimento, realizei testes manuais
+e automatizados para avaliar as funcionalidades
+do sistema, a validação dos dados, a acessibilidade,
+o desempenho, a paginação, os indicadores e a
+persistência das informações.
 
 Na etapa inicial de automação, foram desenvolvidos
-40 testes utilizando o framework Pytest, todos aprovados
-nas execuções realizadas.
+40 testes utilizando o framework Pytest, todos
+aprovados nas execuções realizadas.
 
-Posteriormente, foram acrescentados seis novos testes
-voltados à validação das operações de edição e exclusão
-de atletas em situações inválidas, totalizando 46 testes
-automatizados.
+Posteriormente, acrescentei seis novos testes
+voltados à validação das operações de edição e
+exclusão de atletas em situações inválidas,
+totalizando 46 testes automatizados.
 
-A ampliação dos testes representou um aumento de 15%
-na quantidade de cenários avaliados, mantendo a taxa
-de aprovação de 100%.
+A publicação do projeto no GitHub possibilitou
+organizar o código-fonte, registrar o histórico
+de desenvolvimento e disponibilizar a documentação
+e as evidências produzidas ao longo do trabalho.
 
-Também foi verificado, durante a etapa inicial de testes
-automatizados, que os indicadores do banco de dados
-original permaneceram inalterados após as execuções,
-conforme a configuração de isolamento dos testes.
+Também configurei a integração contínua por meio
+do GitHub Actions, permitindo automatizar a
+execução dos testes após alterações no repositório.
 
-A publicação do projeto no GitHub possibilitou organizar
-o código-fonte, registrar o histórico de desenvolvimento
-e disponibilizar a documentação e as evidências
-produzidas ao longo do trabalho.
+Os 46 testes foram aprovados tanto no ambiente
+local Windows quanto no ambiente Linux do
+GitHub Actions.
 
-A implementação da integração contínua por meio do
-GitHub Actions permitiu automatizar a execução dos
-testes após a publicação de alterações no repositório.
+Durante a revisão técnica do MVP, analisei a
+arquitetura, a organização, a legibilidade e
+a segurança do código, identificando a
+oportunidade de implementar a proteção CSRF
+nas operações de cadastro, edição e exclusão.
 
-Os 46 testes foram aprovados tanto no ambiente local
-Windows quanto no ambiente Linux do GitHub Actions,
-demonstrando resultados satisfatórios nos cenários
-automatizados avaliados.
+Essa melhoria foi desenvolvida em uma branch
+específica, preservando a versão principal
+do projeto e preparando as alterações para
+a abertura de um Pull Request.
 
-Os resultados obtidos foram considerados satisfatórios
-dentro do escopo proposto para o MVP, contribuindo para
-a confiabilidade das funcionalidades implementadas
-e para a identificação de oportunidades de melhoria.
+Após a implementação da proteção CSRF, executei
+novamente os 46 testes existentes e desenvolvi
+nove novos testes específicos de segurança.
 
-O projeto foi desenvolvido com base em pesquisa documental,
-utilizando dados fictícios, sem a participação direta
-ou validação com os usuários da Associação Paraolímpica
-de Campinas.
+A suíte passou a contar com 55 testes automatizados,
+todos aprovados no ambiente local, com taxa
+de aprovação de 100% e tempo de execução de
+0,92 segundo.
 
-Como melhorias futuras, destacam-se a implementação
-do controle de frequência e participação dos atletas,
-a geração de relatórios, a exportação de dados,
-a ampliação dos indicadores, a implementação de
-autenticação e controle de acesso, o aprimoramento
-da acessibilidade, a ampliação dos testes automatizados
-e a realização de testes de usabilidade com usuários reais.
+Em relação à implementação inicial, a quantidade
+de testes aumentou 37,5%, permitindo avaliar
+novos cenários funcionais e de segurança.
+
+Também realizei uma validação manual pelo
+navegador, confirmando o funcionamento das
+operações avaliadas e o retorno dos indicadores
+aos valores anteriores após a exclusão do
+registro fictício utilizado no teste.
+
+A validação dos 55 testes no GitHub Actions
+será realizada durante o processo de Pull Request.
+
+Os resultados obtidos foram considerados
+satisfatórios dentro do escopo proposto para
+o MVP, contribuindo para a confiabilidade
+das funcionalidades avaliadas e para a
+identificação de oportunidades de melhoria.
+
+O projeto foi desenvolvido com base em pesquisa
+documental, utilizando dados fictícios, sem
+a participação direta ou validação com os
+usuários da Associação Paraolímpica de Campinas.
+
+Como melhorias futuras, destaco:
+
+- Controle de frequência e participação dos atletas.
+- Geração de relatórios personalizados.
+- Exportação de dados.
+- Ampliação dos indicadores.
+- Implementação de autenticação e controle de acesso.
+- Ampliação dos testes específicos de segurança.
+- Testes de expiração dos tokens CSRF.
+- Aprimoramento dos recursos de acessibilidade.
+- Ampliação da cobertura dos testes automatizados.
+- Testes de usabilidade com usuários reais.
+- Adequação para implantação em produção.
 
 A aprovação dos testes realizados não representa
-uma garantia de ausência de falhas, sendo necessárias
-novas avaliações antes de uma eventual implantação
-em ambiente de produção.
+uma garantia de ausência de falhas, sendo
+necessárias novas avaliações antes de uma
+eventual implantação em ambiente de produção.
 
-Além dos conhecimentos técnicos adquiridos, o desenvolvimento
-do projeto possibilitou compreender a importância da
-organização, da documentação, do versionamento e da
-validação contínua durante o desenvolvimento de software.
+Além dos conhecimentos técnicos adquiridos,
+esse projeto me possibilitou compreender melhor
+a importância da organização, da documentação,
+da revisão de código, do versionamento e da
+validação contínua durante o desenvolvimento
+de software.
 
-O IncluiSport representa uma oportunidade de aplicar a
-tecnologia como ferramenta de organização, inclusão e
-incentivo à prática esportiva, demonstrando como os
-conhecimentos adquiridos ao longo do curso podem ser
-utilizados na construção de soluções voltadas às
+Percebi que desenvolver um sistema vai além de
+implementar funcionalidades. Também é necessário
+avaliar sua qualidade, identificar possíveis
+falhas e buscar melhorias que contribuam para
+sua manutenção, segurança e utilização.
+
+O IncluiSport representa uma oportunidade de
+aplicar a tecnologia como ferramenta de
+organização, inclusão e incentivo à prática
+esportiva, demonstrando como os conhecimentos
+adquiridos ao longo do curso podem ser utilizados
+na construção de soluções voltadas às
 necessidades da sociedade.

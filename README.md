@@ -42,6 +42,7 @@ O sistema foi desenvolvido como um Produto Mínimo Viável (MVP), priorizando fu
 - Persistência das informações no banco de dados SQLite.
 - Interface responsiva.
 - Filtragem de atletas por status.
+- Proteção CSRF nos formulários de cadastro, edição e exclusão.
 
 ## 4. Tecnologias utilizadas
 
@@ -56,6 +57,7 @@ O sistema foi desenvolvido como um Produto Mínimo Viável (MVP), priorizando fu
 - Pytest
 - Git e GitHub
 - GitHub Actions
+- Flask-WTF
 
 ## 5. Arquitetura
 
@@ -89,7 +91,8 @@ IncluiSport/
 │   └── services.py
 │
 ├── docs/
-│   └── relatorio_testes.md
+│   ├── relatorio_testes.md
+│   └── revisao_tecnica.md
 │
 ├── Evidencias/
 │   ├── 01_Testes_Funcionais/
@@ -100,6 +103,7 @@ IncluiSport/
 │   ├── 06_Testes_Persistencia/
 │   ├── 07_Testes_Automatizados/
 │   ├── 08_Publicacao_GitHub/
+│   ├── 09_Revisao_Tecnica_Pull_Request/
 │   └── LEIA-ME.txt
 │
 ├── instance/
@@ -111,7 +115,8 @@ IncluiSport/
 │   ├── test_validacoes.py
 │   ├── test_paginacao.py
 │   ├── test_indicadores.py
-│   └── test_persistencia.py
+│   ├── test_persistencia.py
+│   └── test_seguranca.py
 │
 ├── .gitignore
 ├── gerar_atletas.py
@@ -147,11 +152,27 @@ python -m venv .venv
 
 ### 7.3. Ativar o ambiente virtual
 
-No Windows, utilizando o PowerShell:
+No Windows, utilizando o PowerShell e uma instalação
+convencional do Python:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
+
+Para ambientes Python instalados pelo MSYS2, cuja
+estrutura utiliza a pasta `bin`:
+
+```powershell
+.\.venv\bin\Activate.ps1
+```
+
+Após a ativação, verifique a versão do Python:
+
+```powershell
+python --version
+```
+
+O projeto foi desenvolvido utilizando Python 3.12.
 
 ### 7.4. Instalar as dependências
 
@@ -259,6 +280,8 @@ A documentação detalhada dos testes e as respectivas evidências estão dispon
 - [Testes de persistência](Evidencias/06_Testes_Persistencia/)
 - [Testes automatizados](Evidencias/07_Testes_Automatizados/)
 - [Publicação no GitHub](Evidencias/08_Publicacao_GitHub/)
+- [Relatório de revisão técnica](docs/revisao_tecnica.md)
+- [Evidências da revisão técnica](Evidencias/09_Revisao_Tecnica_Pull_Request/)
 
 ## 10. Ética e privacidade
 
@@ -336,6 +359,88 @@ Foram acrescentados seis testes para verificar o comportamento das rotas de edi�
 
 A quantidade de testes aumentou 15%, com aprovação de todos os cenários executados.
 
+### Revisão técnica e proteção CSRF
+
+Durante a revisão técnica do MVP, foi identificada
+a oportunidade de melhorar a segurança das operações
+de cadastro, edição e exclusão de atletas.
+
+Foi implementada a proteção contra Cross-Site Request
+Forgery (CSRF), utilizando a biblioteca Flask-WTF.
+
+As principais melhorias realizadas foram:
+
+- Configuração centralizada da proteção CSRF.
+- Inclusão de tokens de segurança nos formulários POST.
+- Adaptação dos testes automatizados existentes.
+- Criação de uma função auxiliar reutilizável para
+  obtenção dos tokens durante os testes.
+- Criação de nove testes específicos de segurança.
+- Validação manual das funcionalidades pelo navegador.
+
+Os 46 testes existentes foram executados novamente
+após a implementação da proteção CSRF, obtendo
+100% de aprovação em 0,87 segundo.
+
+### Resultados dos testes de segurança
+
+| Operação | Token ausente | Token inválido | Token válido |
+|---|---|---|---|
+| Cadastro | HTTP 400 | HTTP 400 | Permitido |
+| Edição | HTTP 400 | HTTP 400 | Permitida |
+| Exclusão | HTTP 400 | HTTP 400 | Permitida |
+
+Os nove testes específicos de segurança foram aprovados
+em 0,23 segundo.
+
+Também foi verificado que as solicitações rejeitadas
+não realizaram as alterações indevidas no banco de
+dados de testes.
+
+### Resultado atualizado da suíte automatizada
+
+| Categoria | Testes | Aprovados |
+|---|---:|---:|
+| Rotas | 4 | 4 |
+| Gestão de atletas | 14 | 14 |
+| Validação de dados | 11 | 11 |
+| Paginação | 6 | 6 |
+| Indicadores | 7 | 7 |
+| Persistência | 4 | 4 |
+| Segurança CSRF | 9 | 9 |
+| **Total** | **55** | **55** |
+
+- Taxa de aprovação: 100%.
+- Testes reprovados: 0.
+- Tempo de execução completa: 0,92 segundo.
+- Ambiente: Windows.
+- Python: 3.12.11.
+- Pytest: 8.4.2.
+- Flask-WTF: 1.3.0.
+- Data de execução: 06/12/2026.
+
+A quantidade de testes automatizados aumentou 19,57%
+em relação à suíte anterior de 46 testes e 37,5%
+em relação à suíte inicial de 40 testes.
+
+Esses percentuais representam o crescimento da
+quantidade de testes, não a cobertura de código.
+
+A validação manual pelo navegador também foi concluída
+com sucesso, incluindo cadastro, pesquisa, edição,
+alteração de status e exclusão de um atleta fictício.
+
+A revisão foi desenvolvida na branch
+`revisao-tecnica-mvp`, destinada à abertura de um
+Pull Request para integração à branch `main`.
+
+A suíte de 55 testes foi aprovada localmente.
+A validação dessa revisão pelo GitHub Actions
+será realizada durante o Pull Request.
+
+- [Documento de revisão técnica](docs/revisao_tecnica.md)
+- [Evidências da revisão técnica](Evidencias/09_Revisao_Tecnica_Pull_Request/)
+
 ### Integração contínua (CI)
 
 O GitHub Actions foi configurado para executar os testes automaticamente em pushes e pull requests direcionados à branch `main`, além de permitir execução manual. O fluxo utiliza Linux e Python 3.12, instala e verifica as dependências e executa o Pytest.
@@ -379,8 +484,7 @@ com 503 atletas fictícios, sendo 403 ativos e 100 inativos.
 
 ## 13. Melhorias futuras
 
-- Implementação de controle de frequência e participação
-  dos atletas.
+- Implementação de controle de frequência e participação dos atletas.
 - Geração de relatórios personalizados.
 - Exportação de dados para Excel e PDF.
 - Ampliação dos indicadores gerenciais.
@@ -388,23 +492,35 @@ com 503 atletas fictícios, sendo 403 ativos e 100 inativos.
 - Aprimoramento dos recursos de acessibilidade.
 - Ampliação da cobertura dos testes automatizados.
 - Realização de testes de usabilidade com usuários reais.
-- Adequação do sistema para implantação em ambiente
-  de produção.
+- Adequação do sistema para implantação em ambiente de produção.
+- Implementação de testes de expiração dos tokens CSRF.
+- Ampliação dos testes específicos de segurança.
+- Personalização das mensagens de erro relacionadas à proteção CSRF.
 
 ## 14. Status do projeto
 
-MVP desenvolvido e testado em ambiente local, com código-fonte publicado em repositório público no GitHub e integração contínua configurada.
+MVP desenvolvido e testado em ambiente local, com
+código-fonte publicado em repositório público no
+GitHub e integração contínua configurada.
 
 O sistema possui funcionalidades de cadastro, consulta,
 edição, exclusão, pesquisa, filtragem, paginação e
 acompanhamento de indicadores de atletas.
 
-Foram realizados testes manuais e automatizados, com
-aprovação dos 46 cenários automatizados nos ambientes Windows e Linux.
+Durante a revisão técnica, foi implementada a proteção
+CSRF nas operações de cadastro, edição e exclusão.
 
-O projeto foi desenvolvido para fins acadêmicos, com base
-em pesquisa documental e utilização de dados fictícios,
-sem implantação ou validação direta na instituição.
+A suíte anterior de 46 testes foi aprovada nos ambientes
+Windows e Linux. Após a revisão técnica, a suíte foi
+ampliada para 55 testes, todos aprovados localmente.
+
+A validação da nova suíte pelo GitHub Actions será
+realizada durante o Pull Request.
+
+O projeto foi desenvolvido para fins acadêmicos, com
+base em pesquisa documental e utilização de dados
+fictícios, sem implantação ou validação direta na
+instituição.
 
 ## 15. Autora
 

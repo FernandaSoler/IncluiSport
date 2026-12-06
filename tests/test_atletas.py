@@ -17,10 +17,13 @@ def dados_atleta(nome="Ana Martins", status="Ativo"):
 
 
 # Teste 1 - Cadastro de atleta
-def test_cadastrar_atleta(client):
+def test_cadastrar_atleta(client, obter_csrf):
+    dados = dados_atleta()
+    dados["csrf_token"] = obter_csrf()
+
     resposta = client.post(
         "/atletas/cadastrar",
-        data=dados_atleta(),
+        data=dados,
         follow_redirects=True
     )
 
@@ -74,13 +77,16 @@ def test_pesquisa_sem_resultados(client):
 
 
 # Teste 5 - Edição de atleta
-def test_editar_atleta(client):
+def test_editar_atleta(client, obter_csrf):
     atleta = cadastrar_atleta(dados_atleta())
     atleta_id = atleta.id
 
     dados = dados_atleta()
     dados["modalidade"] = "Atletismo"
     dados["telefone"] = "(19) 91111-1111"
+    dados["csrf_token"] = obter_csrf(
+        f"/atletas/{atleta_id}/editar"
+    )
 
     resposta = client.post(
         f"/atletas/{atleta_id}/editar",
@@ -99,12 +105,15 @@ def test_editar_atleta(client):
 
 
 # Teste 6 - Exclusão de atleta
-def test_excluir_atleta(client):
+def test_excluir_atleta(client, obter_csrf):
     atleta = cadastrar_atleta(dados_atleta())
     atleta_id = atleta.id
 
     resposta = client.post(
         f"/atletas/{atleta_id}/excluir",
+        data={
+            "csrf_token": obter_csrf("/atletas")
+        },
         follow_redirects=True
     )
 
@@ -113,13 +122,18 @@ def test_excluir_atleta(client):
 
 
 # Teste 7 - Alteração de status
-def test_alterar_status_atleta(client):
+def test_alterar_status_atleta(client, obter_csrf):
     atleta = cadastrar_atleta(dados_atleta())
     atleta_id = atleta.id
 
+    dados = dados_atleta(status="Inativo")
+    dados["csrf_token"] = obter_csrf(
+        f"/atletas/{atleta_id}/editar"
+    )
+
     resposta = client.post(
         f"/atletas/{atleta_id}/editar",
-        data=dados_atleta(status="Inativo"),
+        data=dados,
         follow_redirects=True
     )
 
@@ -158,12 +172,15 @@ def test_editar_atleta_inexistente(client):
 
 
 # Teste 10 - Edição com nome vazio
-def test_editar_atleta_nome_vazio(client):
+def test_editar_atleta_nome_vazio(client, obter_csrf):
     atleta = cadastrar_atleta(dados_atleta())
     atleta_id = atleta.id
 
     dados = dados_atleta()
     dados["nome"] = ""
+    dados["csrf_token"] = obter_csrf(
+        f"/atletas/{atleta_id}/editar"
+    )
 
     resposta = client.post(
         f"/atletas/{atleta_id}/editar",
@@ -179,12 +196,15 @@ def test_editar_atleta_nome_vazio(client):
 
 
 # Teste 11 - Edição com data de nascimento futura
-def test_editar_atleta_data_futura(client):
+def test_editar_atleta_data_futura(client, obter_csrf):
     atleta = cadastrar_atleta(dados_atleta())
     atleta_id = atleta.id
 
     dados = dados_atleta()
     dados["data_nascimento"] = "2999-01-01"
+    dados["csrf_token"] = obter_csrf(
+        f"/atletas/{atleta_id}/editar"
+    )
 
     resposta = client.post(
         f"/atletas/{atleta_id}/editar",
@@ -200,12 +220,15 @@ def test_editar_atleta_data_futura(client):
 
 
 # Teste 12 - Exclusão de atleta inexistente
-def test_excluir_atleta_inexistente(client):
+def test_excluir_atleta_inexistente(client, obter_csrf):
     atleta = cadastrar_atleta(dados_atleta())
     atleta_id = atleta.id
 
     resposta = client.post(
         "/atletas/999999/excluir",
+        data={
+            "csrf_token": obter_csrf("/atletas")
+        },
         follow_redirects=True
     )
 
@@ -237,11 +260,14 @@ def test_excluir_atleta_metodo_get(client):
 
 
 # Teste 14 - Edição com status inválido
-def test_editar_atleta_status_invalido(client):
+def test_editar_atleta_status_invalido(client, obter_csrf):
     atleta = cadastrar_atleta(dados_atleta())
     atleta_id = atleta.id
 
     dados = dados_atleta(status="Inválido")
+    dados["csrf_token"] = obter_csrf(
+        f"/atletas/{atleta_id}/editar"
+    )
 
     resposta = client.post(
         f"/atletas/{atleta_id}/editar",
