@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}
@@ -122,6 +121,11 @@
                                 action="{{ url_for('main.excluir', atleta_id=atleta.id) }}"
                                 onsubmit="return confirm('Deseja realmente excluir este atleta?');"
                             >
+
+                                <!-- Proteção de segurança CSRF -->
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
 
                                 <button
                                     type="submit"
