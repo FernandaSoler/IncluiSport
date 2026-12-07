@@ -128,9 +128,6 @@ Os testes específicos de segurança foram separados
 em um novo arquivo, permitindo identificar
 facilmente os cenários relacionados à proteção CSRF.
 
-Também corrigi um erro de espaçamento na mensagem
-de confirmação de exclusão de atletas.
-
 A documentação foi atualizada para registrar as
 alterações realizadas e facilitar a continuidade
 do desenvolvimento.
@@ -231,6 +228,48 @@ nova execução resumida da suíte automatizada:
 Resultado: 55 testes aprovados em 0,97 segundo,
 mantendo a taxa de aprovação de 100%.
 
+### 11.1. Validação no GitHub Actions
+
+Após a abertura do Pull Request #1, a suíte
+de testes automatizados foi executada no
+ambiente Linux disponibilizado pelo GitHub Actions.
+
+| Indicador | Resultado |
+|---|---|
+| Execução do workflow | #5 |
+| Sistema operacional | Linux |
+| Python | 3.12 |
+| Testes executados | 55 |
+| Testes aprovados | 55 |
+| Testes reprovados | 0 |
+| Taxa de aprovação | 100% |
+| Tempo de execução do Pytest | 1,01 segundo |
+| Tempo de execução do job | 13 segundos |
+| Tempo total do workflow | 16 segundos |
+| Status | Success |
+
+### 11.2. Comparação entre os ambientes
+
+| Indicador | Windows - Local | Linux - GitHub Actions |
+|---|---|---|
+| Testes executados | 55 | 55 |
+| Testes aprovados | 55 | 55 |
+| Testes reprovados | 0 | 0 |
+| Taxa de aprovação | 100% | 100% |
+| Tempo de execução do Pytest | 0,92 s | 1,01 s |
+
+Os resultados demonstraram que todos os cenários
+automatizados foram aprovados nos dois ambientes,
+incluindo os nove novos testes específicos de
+segurança CSRF.
+
+A aprovação dos testes contribuiu para verificar
+a manutenção das funcionalidades avaliadas após
+as alterações realizadas durante a revisão técnica.
+
+Os tempos registrados não representam uma comparação
+definitiva de desempenho entre os sistemas operacionais.
+
 ## 12. Evolução dos testes
 
 | Etapa | Quantidade | Aprovação |
@@ -274,47 +313,230 @@ comportamento satisfatório.
 Para realizar a revisão técnica, utilizei uma
 branch específica denominada `revisao-tecnica-mvp`.
 
-Essa estratégia permite organizar as alterações,
+Essa estratégia permitiu organizar as alterações,
 preservar a versão principal e analisar as
 diferenças antes da integração do código.
 
-A integração será realizada por meio de um Pull
-Request direcionado à branch `main`.
+Após a implementação das melhorias e a aprovação
+dos testes locais, publiquei a branch no GitHub
+e abri o Pull Request #1, direcionado à branch
+principal do projeto.
 
-O GitHub Actions será utilizado para executar
-automaticamente a suíte de testes durante o
-processo de revisão.
+### 14.1. Identificação do Pull Request
 
-### Registro do Pull Request
+| Informação | Descrição |
+|---|---|
+| Pull Request | #1 |
+| Título | Revisão técnica do MVP: proteção CSRF e testes de segurança |
+| Branch de origem | revisao-tecnica-mvp |
+| Branch de destino | main |
+| Commit da implementação | bd78c1e |
+| Validação local | 55 testes aprovados |
+| Validação manual | Concluída |
+| Autorrevisão técnica | Publicada |
+| Validação no GitHub Actions | 55 testes aprovados |
+| Situação da integração | Pendente |
 
-- Branch de origem: revisao-tecnica-mvp.
-- Branch de destino: main.
-- Link do Pull Request: a registrar após a abertura.
-- Validação local: 55 testes aprovados.
-- Validação no GitHub Actions: pendente.
-- Situação da integração: pendente.
+[Consultar Pull Request #1](https://github.com/FernandaSoler/IncluiSport/pull/1)
+
+### 14.2. Autorrevisão técnica do código
+
+Utilizei a funcionalidade Files changed do GitHub
+para analisar as alterações realizadas nos arquivos
+do projeto.
+
+Durante essa etapa, registrei oito comentários
+diretamente nos arquivos modificados, considerando
+aspectos de arquitetura, refatoração, legibilidade,
+segurança, manutenção e qualidade de software.
+
+| Nº | Arquivo | Aspecto analisado |
+|---|---|---|
+| 1 | app/templates/atletas.html | Proteção CSRF na exclusão de atletas |
+| 2 | app/templates/cadastro.html | Proteção CSRF nos formulários de cadastro e edição |
+| 3 | app/__init__.py | Arquitetura e centralização das configurações |
+| 4 | requirements.txt | Gerenciamento de dependências |
+| 5 | tests/conftest.py | Refatoração e reutilização de código |
+| 6 | tests/test_atletas.py | Testes de regressão |
+| 7 | tests/test_seguranca.py | Testes específicos de segurança |
+| 8 | docs/revisao_tecnica.md | Documentação e oportunidades de melhoria |
+
+Além dos comentários individuais, publiquei um
+comentário geral consolidando os resultados
+da autorrevisão técnica.
+
+Por se tratar de um projeto acadêmico individual,
+a revisão foi realizada por mim, sem avaliação
+independente de outro desenvolvedor.
+
+### 14.3. Análise crítica da arquitetura
+
+Durante a autorrevisão, avaliei a necessidade de
+alterações na arquitetura do sistema.
+
+Considerei que a arquitetura monolítica organizada
+em três camadas permanece adequada ao escopo
+do MVP.
+
+A implementação da proteção CSRF foi realizada
+de forma centralizada, preservando a separação
+entre apresentação, regras de negócio e dados.
+
+Optei por manter a arquitetura existente,
+evitando alterações estruturais desnecessárias
+nesta etapa do projeto.
+
+### 14.4. Análise crítica da refatoração
+
+A principal oportunidade de refatoração foi
+identificada na adaptação dos testes automatizados
+para utilização dos tokens CSRF.
+
+A criação de uma função auxiliar reutilizável
+no arquivo tests/conftest.py evitou a repetição
+da lógica de obtenção dos tokens nos testes.
+
+Essa abordagem contribuiu para facilitar
+a manutenção e a organização do código,
+preservando as regras de negócio existentes.
+
+### 14.5. Análise crítica da legibilidade
+
+Durante a revisão, procurei manter nomes
+descritivos para funções e variáveis, além
+de comentários que facilitassem a compreensão
+das alterações implementadas.
+
+A separação dos testes específicos de segurança
+em um arquivo próprio também contribuiu para
+melhorar a organização do projeto.
+
+A atualização da documentação permitiu registrar
+as decisões tomadas e facilitar futuras
+manutenções.
+
+### 14.6. Análise crítica da segurança
+
+Identifiquei a ausência de proteção específica
+contra solicitações forjadas entre sites nas
+operações de cadastro, edição e exclusão.
+
+Para tratar essa oportunidade de melhoria,
+implementei a proteção CSRF utilizando
+a biblioteca Flask-WTF.
+
+Os nove testes específicos de segurança
+demonstraram que solicitações com tokens
+ausentes ou inválidos foram rejeitadas,
+preservando os registros nos cenários avaliados.
+
+Entretanto, reconheço que ainda existem
+oportunidades de melhoria relacionadas à
+autenticação, autorização, controle de acesso
+e ampliação dos testes de segurança.
+
+### 14.7. Validação pela integração contínua
+
+A abertura do Pull Request acionou automaticamente
+o workflow configurado no GitHub Actions.
+
+A execução número 5 foi concluída com sucesso,
+aprovando todos os 55 testes automatizados
+no ambiente Linux.
+
+O Pytest apresentou tempo de execução de
+1,01 segundo, enquanto o job foi concluído
+em 13 segundos e o workflow completo
+em 16 segundos.
+
+Esses resultados contribuíram para verificar
+que as melhorias implementadas não comprometeram
+as funcionalidades avaliadas pelos testes.
+
+### 14.8. Oportunidade de manutenção do workflow
+
+Durante a execução do GitHub Actions, foi
+apresentado um aviso relacionado à descontinuação
+do Node.js 20 utilizado pelas ações do workflow.
+
+O aviso não comprometeu a execução dos testes.
+
+Registrei essa informação como uma oportunidade
+de manutenção futura, considerando a necessidade
+de acompanhar as atualizações das ferramentas
+utilizadas na integração contínua.
+
+### 14.9. Resultado da autorrevisão
+
+A autorrevisão técnica foi concluída com a
+publicação dos oito comentários individuais
+e do comentário geral no Pull Request #1.
+
+Os 55 testes automatizados foram aprovados
+nos ambientes Windows e Linux, sem falhas
+identificadas nos cenários avaliados.
+
+A validação manual também apresentou resultados
+satisfatórios.
+
+A integração das alterações à branch main
+permanece pendente até a conclusão da
+conferência final da documentação.
+
+### Links para consulta
+
+- [Pull Request #1](https://github.com/FernandaSoler/IncluiSport/pull/1)
+- [Repositório IncluiSport](https://github.com/FernandaSoler/IncluiSport)
+- [GitHub Actions](https://github.com/FernandaSoler/IncluiSport/actions)
+- [Configuração do workflow](../.github/workflows/tests.yml)
+- [Relatório de testes](relatorio_testes.md)
 
 ## 15. Evidências
 
-As evidências dos testes automatizados estão
-disponíveis nos seguintes arquivos:
+As evidências foram organizadas com o objetivo
+de registrar as etapas de implementação,
+testes, revisão técnica e validação das
+melhorias realizadas no IncluiSport.
+
+### 15.1. Evidências dos testes automatizados
 
 - [Testes de atletas após CSRF](../Evidencias/07_Testes_Automatizados/14_Pytest_Atletas_Apos_CSRF.png)
 - [Regressão dos 46 testes](../Evidencias/07_Testes_Automatizados/15_Pytest_Regressao_46_Testes_CSRF.png)
 - [Testes de segurança CSRF](../Evidencias/07_Testes_Automatizados/16_Pytest_Seguranca_CSRF.png)
 - [Execução completa dos 55 testes](../Evidencias/07_Testes_Automatizados/17_Pytest_Execucao_Completa_55.png)
-- [Validação manual após implementação CSRF](../Evidencias/09_Revisao_Tecnica_Pull_Request/01_Validacao_Manual_Apos_CSRF.png)
 
-As evidências da validação manual e do processo
-de Pull Request serão organizadas na pasta:
+### 15.2. Evidências da revisão técnica e Pull Request
 
-[Evidências da revisão técnica](../Evidencias/09_Revisao_Tecnica_Pull_Request/)
+| ID | Evidência | Arquivo |
+|---|---|---|
+| RT01 | Validação manual após implementação CSRF | [01_Validacao_Manual_Apos_CSRF.png](../Evidencias/09_Revisao_Tecnica_Pull_Request/01_Validacao_Manual_Apos_CSRF.png) |
+| RT02 | Abertura do Pull Request #1 | [02_Abertura_Pull_Request.png](../Evidencias/09_Revisao_Tecnica_Pull_Request/02_Abertura_Pull_Request.png) |
+| RT03 | Publicação da autorrevisão técnica | [03_Autorrevisao_Codigo.png](../Evidencias/09_Revisao_Tecnica_Pull_Request/03_Autorrevisao_Codigo.png) |
+| RT04 | Execução automática do GitHub Actions | [04_GitHub_Actions_Pull_Request.png](../Evidencias/09_Revisao_Tecnica_Pull_Request/04_GitHub_Actions_Pull_Request.png) |
+| RT05 | Aprovação dos 55 testes no GitHub Actions | [05_Pytest_55_Testes_GitHub.png](../Evidencias/09_Revisao_Tecnica_Pull_Request/05_Pytest_55_Testes_GitHub.png) |
+
+As evidências permitem acompanhar as melhorias
+implementadas, os resultados dos testes locais,
+a abertura do Pull Request, a publicação dos
+comentários de autorrevisão e a validação
+automatizada no GitHub Actions.
+
+[Consultar todas as evidências da revisão técnica](../Evidencias/09_Revisao_Tecnica_Pull_Request/)
+
+[Consultar Pull Request #1](https://github.com/FernandaSoler/IncluiSport/pull/1)
+
+[Consultar GitHub Actions](https://github.com/FernandaSoler/IncluiSport/actions)
 
 ## 16. Limitações e melhorias futuras
 
 Apesar dos resultados satisfatórios, reconheço
 que a proteção CSRF representa apenas uma parte
 da segurança necessária para uma aplicação web.
+
+A aprovação dos 55 testes automatizados não
+representa uma garantia de ausência de falhas,
+cobertura integral do código ou certificação
+completa de segurança e acessibilidade.
 
 Entre as melhorias futuras, destaco:
 
@@ -324,8 +546,14 @@ Entre as melhorias futuras, destaco:
 - Ampliação dos testes de segurança.
 - Personalização das mensagens de erro.
 - Ampliação da cobertura de testes.
+- Aprimoramento dos recursos de acessibilidade.
+- Atualização das ações utilizadas no GitHub Actions.
 - Validação com usuários reais.
 - Adequação para implantação em produção.
+
+A revisão técnica foi realizada pela própria
+autora do projeto, sem avaliação independente
+de outros desenvolvedores.
 
 O projeto continua sendo um MVP acadêmico,
 desenvolvido com dados fictícios e pesquisa
@@ -341,24 +569,111 @@ melhoria além das funcionalidades inicialmente
 propostas.
 
 Durante esse processo, consegui aplicar conceitos
-de segurança, refatoração, organização de código,
-controle de versão e testes automatizados.
+de arquitetura, segurança, refatoração,
+organização de código, controle de versão,
+testes automatizados e integração contínua.
+
+Ao analisar a arquitetura do IncluiSport,
+considerei que a estrutura monolítica organizada
+em três camadas continua adequada às necessidades
+do MVP.
+
+Optei por realizar melhorias pontuais,
+preservando a organização existente e evitando
+alterações desnecessárias nas funcionalidades
+já desenvolvidas.
 
 A implementação da proteção CSRF contribuiu para
 melhorar a segurança das operações que realizam
 alterações nos registros dos atletas.
 
-A aprovação dos 55 testes automatizados, juntamente
-com a validação manual, demonstrou que as
-funcionalidades avaliadas continuaram funcionando
-após as melhorias implementadas.
+Também identifiquei oportunidades de melhorar
+a organização dos testes automatizados, utilizando
+uma função auxiliar reutilizável e separando
+os testes específicos de segurança.
 
-Essa experiência também contribuiu para o meu
-aprendizado sobre a importância da revisão de
-código e da utilização de boas práticas de
-engenharia de software durante o desenvolvimento
-de uma aplicação.
+Após a implementação das melhorias, os 46 testes
+existentes permaneceram aprovados.
 
-A próxima etapa consiste na abertura do Pull
-Request e na validação das alterações por meio
-da integração contínua no GitHub Actions.
+Com a inclusão dos nove novos testes de segurança,
+a suíte passou a contar com 55 testes automatizados,
+representando um crescimento de 37,5% em relação
+aos 40 testes inicialmente desenvolvidos.
+
+Todos os 55 testes foram aprovados no ambiente
+local Windows, com tempo de execução de
+0,92 segundo.
+
+Uma nova execução resumida também apresentou
+100% de aprovação, com tempo de 0,97 segundo.
+
+Além dos testes automatizados, realizei uma
+validação manual pelo navegador, verificando
+o funcionamento das principais operações
+do sistema após a implementação da proteção CSRF.
+
+Para organizar e registrar as alterações,
+utilizei uma branch específica e abri o
+Pull Request #1 no GitHub.
+
+Durante a autorrevisão, publiquei oito comentários
+diretamente nos arquivos modificados, analisando
+aspectos de arquitetura, refatoração, legibilidade,
+segurança, testes e documentação.
+
+Essa etapa me permitiu refletir sobre as decisões
+tomadas durante o desenvolvimento e compreender
+melhor a importância de justificar e documentar
+as alterações realizadas no código.
+
+A abertura do Pull Request acionou automaticamente
+a execução dos testes no GitHub Actions.
+
+Os 55 testes foram novamente aprovados, desta
+vez no ambiente Linux, com taxa de aprovação
+de 100% e tempo de execução de 1,01 segundo.
+
+O workflow foi concluído com sucesso em
+16 segundos.
+
+Durante essa execução, também identifiquei
+uma oportunidade de manutenção futura relacionada
+à atualização das ações utilizadas na integração
+contínua.
+
+Considero que os resultados foram satisfatórios
+dentro do escopo acadêmico do IncluiSport,
+demonstrando que as melhorias implementadas
+não comprometeram as funcionalidades avaliadas.
+
+Reconheço que ainda existem oportunidades de
+evolução, principalmente relacionadas à
+autenticação, controle de acesso, segurança,
+acessibilidade e validação com usuários reais.
+
+Essa experiência contribuiu para o meu
+aprendizado sobre a importância da revisão
+de código e da utilização de boas práticas
+de engenharia de software.
+
+Percebi que desenvolver um sistema não consiste
+apenas em implementar funcionalidades, mas
+também em avaliar sua qualidade, identificar
+possíveis falhas, organizar o código e buscar
+melhorias contínuas.
+
+A utilização do Git, GitHub, Pull Request,
+Pytest e GitHub Actions também me permitiu
+aproximar o desenvolvimento do projeto
+acadêmico das práticas utilizadas no
+mercado de trabalho.
+
+O IncluiSport permanece como um MVP acadêmico,
+desenvolvido com base em pesquisa documental
+e dados fictícios, sem implantação ou validação
+direta na Associação Paraolímpica de Campinas.
+
+A autorrevisão técnica e a validação automatizada
+foram concluídas, restando a conferência final
+da documentação e a integração das alterações
+à branch principal do projeto.

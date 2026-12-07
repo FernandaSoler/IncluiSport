@@ -143,18 +143,24 @@ implementação da integração contínua:
 
 09_Revisao_Tecnica_Pull_Request
 ------------------------------------------------------------
-Pasta destinada às evidências da revisão técnica do MVP:
+Evidências relacionadas à revisão técnica do MVP:
 
 - Validação manual após implementação CSRF.
 - Conferência dos indicadores após a validação.
-- Registro da abertura do Pull Request.
+- Registro da abertura do Pull Request #1.
 - Conferência das alterações propostas.
-- Validação dos testes pelo GitHub Actions.
-- Registro da situação da integração.
+- Publicação dos oito comentários de autorrevisão.
+- Registro do comentário geral da revisão técnica.
+- Execução automática do GitHub Actions.
+- Aprovação dos 55 testes automatizados no ambiente Linux.
 
-As evidências relacionadas ao Pull Request e à nova
-execução no GitHub Actions serão acrescentadas após
-a realização dessas etapas.
+As evidências foram organizadas para demonstrar
+as etapas de implementação, revisão e validação
+das melhorias realizadas no MVP.
+
+A integração das alterações à branch main permanece
+pendente até a conclusão da conferência final
+da documentação.
 
 ============================================================
 3. RESULTADOS DOS TESTES AUTOMATIZADOS
@@ -184,8 +190,13 @@ Aumento na primeira ampliação: 15%
 Aumento durante a revisão técnica: 19,57%
 Aumento em relação à suíte inicial: 37,5%
 
-Testes reprovados na execução final local: 0
+Testes aprovados no ambiente local: 55
+Testes reprovados no ambiente local: 0
 Taxa de aprovação local: 100%
+
+Testes aprovados no GitHub Actions: 55
+Testes reprovados no GitHub Actions: 0
+Taxa de aprovação no GitHub Actions: 100%
 
 Os percentuais representam o crescimento da quantidade
 de testes, não a cobertura percentual do código-fonte.
@@ -233,6 +244,9 @@ Testes específicos de segurança:
 Execução completa após revisão técnica:
 55 testes aprovados em 0,92 segundo.
 
+Revalidação da suíte completa:
+55 testes aprovados em 0,97 segundo.
+
 Taxa de aprovação: 100%.
 Testes reprovados: 0.
 
@@ -241,8 +255,11 @@ AMBIENTE DE INTEGRAÇÃO CONTÍNUA - LINUX
 ------------------------------------------------------------
 
 Ferramenta: GitHub Actions
-Python: 3.12.16
-Pytest: 8.4.2
+Python: 3.12
+
+Primeiras execuções:
+Python 3.12.16
+Pytest 8.4.2
 
 Primeira execução:
 40 testes aprovados em 0,61 segundo.
@@ -251,13 +268,32 @@ Execução após ampliação:
 46 testes aprovados em 0,77 segundo.
 
 Execução após revisão técnica:
-Pendente de validação durante o Pull Request.
+55 testes aprovados em 1,01 segundo.
 
-Os 46 testes anteriores foram aprovados nos dois
-ambientes avaliados.
+------------------------------------------------------------
+VALIDAÇÃO DO PULL REQUEST #1
+------------------------------------------------------------
 
-A suíte atual de 55 testes foi aprovada localmente
-e aguarda validação no ambiente de integração contínua.
+Execução do workflow: #5
+Gatilho: pull_request
+Status: Success
+
+Testes executados: 55
+Testes aprovados: 55
+Testes reprovados: 0
+Taxa de aprovação: 100%
+
+Tempo de execução do Pytest: 1,01 segundo.
+Tempo de execução do job: 13 segundos.
+Tempo total do workflow: 16 segundos.
+
+Os 55 testes automatizados foram aprovados nos
+ambientes Windows e Linux, incluindo os nove
+novos cenários específicos de segurança CSRF.
+
+Os tempos apresentados correspondem às execuções
+registradas e não representam uma comparação
+definitiva de desempenho entre os ambientes.
 
 ============================================================
 5. INTEGRAÇÃO CONTÍNUA
@@ -279,6 +315,23 @@ A execução ocorre nas seguintes situações:
 O histórico das execuções pode ser consultado em:
 
 https://github.com/FernandaSoler/IncluiSport/actions
+
+A abertura do Pull Request #1 acionou automaticamente
+o workflow de testes configurado no GitHub Actions.
+
+A execução número 5 foi concluída com sucesso,
+com aprovação dos 55 testes automatizados.
+
+Durante a execução, foi apresentado um aviso
+relacionado à descontinuação do Node.js 20
+utilizado pelas ações do workflow.
+
+O aviso não comprometeu a execução dos testes
+e foi registrado como oportunidade de manutenção
+futura da integração contínua.
+
+Pull Request utilizado na revisão técnica:
+https://github.com/FernandaSoler/IncluiSport/pull/1
 
 ============================================================
 6. EVIDÊNCIAS COMPLEMENTARES
@@ -331,12 +384,35 @@ Registro da aprovação dos 46 testes no ambiente Linux.
 REVISÃO TÉCNICA E PULL REQUEST
 ------------------------------------------------------------
 
-A pasta 09_Revisao_Tecnica_Pull_Request reúne as
-evidências complementares da revisão técnica.
+Pasta: 09_Revisao_Tecnica_Pull_Request
 
-Os registros da abertura do Pull Request, da execução
-do GitHub Actions e da situação da integração serão
-incluídos após a realização dessas etapas.
+01_Validacao_Manual_Apos_CSRF.png
+Registro da validação manual do sistema após
+a implementação da proteção CSRF.
+
+02_Abertura_Pull_Request.png
+Registro da abertura do Pull Request #1,
+identificando a branch de origem, a branch
+de destino e as alterações propostas.
+
+03_Autorrevisao_Codigo.png
+Registro da publicação da autorrevisão técnica
+realizada nos arquivos modificados.
+
+04_GitHub_Actions_Pull_Request.png
+Registro da execução automática do workflow
+número 5, vinculada ao Pull Request #1,
+concluída com sucesso em 16 segundos.
+
+05_Pytest_55_Testes_GitHub.png
+Registro da aprovação dos 55 testes automatizados
+no ambiente Linux, com tempo de execução do
+Pytest de 1,01 segundo.
+
+As evidências documentam as etapas de implementação,
+validação manual, revisão técnica e integração
+contínua realizadas durante o desenvolvimento
+do IncluiSport.
 
 ============================================================
 7. ÉTICA E PRIVACIDADE
@@ -390,6 +466,15 @@ como oportunidade de melhoria futura.
 A publicação do código-fonte no GitHub não representa
 a implantação da aplicação em ambiente de produção.
 
+A revisão técnica foi realizada pela própria autora
+do projeto, sem avaliação independente de outros
+desenvolvedores.
+
+A aprovação dos 55 testes nos ambientes Windows
+e Linux demonstra os resultados dos cenários
+avaliados, não representando uma certificação
+completa da qualidade ou segurança da aplicação.
+
 ============================================================
 9. DOCUMENTAÇÃO COMPLEMENTAR
 ============================================================
@@ -412,25 +497,115 @@ https://github.com/FernandaSoler/IncluiSport/commits/main/
 Histórico de integração contínua:
 https://github.com/FernandaSoler/IncluiSport/actions
 
+Pull Request da revisão técnica:
+https://github.com/FernandaSoler/IncluiSport/pull/1
+
+Configuração do workflow de testes:
+../.github/workflows/tests.yml
+
 ============================================================
 10. REVISÃO TÉCNICA E PULL REQUEST
 ============================================================
 
+Pull Request: #1
+
+Título:
+Revisão técnica do MVP: proteção CSRF e testes de segurança
+
 Branch de origem: revisao-tecnica-mvp
 Branch de destino: main
+Commit da implementação: bd78c1e
 
-Melhoria principal:
-Implementação da proteção CSRF nas operações de
-cadastro, edição e exclusão de atletas.
+Link:
+https://github.com/FernandaSoler/IncluiSport/pull/1
+
+------------------------------------------------------------
+MELHORIAS IMPLEMENTADAS
+------------------------------------------------------------
+
+- Implementação da proteção CSRF nas operações de
+  cadastro, edição e exclusão de atletas.
+- Centralização das configurações de segurança.
+- Inclusão da biblioteca Flask-WTF.
+- Criação de função auxiliar reutilizável nos testes.
+- Adaptação dos testes automatizados existentes.
+- Desenvolvimento de nove testes específicos de segurança.
+- Atualização da documentação e das evidências.
+
+------------------------------------------------------------
+AUTORREVISÃO TÉCNICA
+------------------------------------------------------------
+
+Foram publicados oito comentários individuais
+nos arquivos modificados, além de um comentário
+geral consolidando os resultados da revisão.
+
+Aspectos avaliados:
+
+- Arquitetura.
+- Refatoração.
+- Legibilidade.
+- Organização do código.
+- Gerenciamento de dependências.
+- Segurança.
+- Testes automatizados.
+- Documentação e manutenção.
+
+A autorrevisão foi realizada pela própria autora
+do projeto, utilizando os recursos de revisão
+de código disponíveis no GitHub.
+
+------------------------------------------------------------
+RESULTADOS DA VALIDAÇÃO
+------------------------------------------------------------
 
 Testes de regressão: 46/46 aprovados.
-Testes de segurança: 9/9 aprovados.
+Testes específicos de segurança: 9/9 aprovados.
 Suíte completa local: 55/55 aprovados.
-Validação manual: concluída.
+Suíte completa no GitHub Actions: 55/55 aprovados.
 
-Link do Pull Request: pendente de abertura.
-Validação no GitHub Actions: pendente.
+Taxa de aprovação: 100%.
+Testes reprovados: 0.
+
+Tempo do Pytest no ambiente local: 0,92 segundo.
+Tempo da revalidação local: 0,97 segundo.
+Tempo do Pytest no GitHub Actions: 1,01 segundo.
+Tempo do job: 13 segundos.
+Tempo total do workflow: 16 segundos.
+
+Validação manual: concluída.
+Autorrevisão técnica: publicada.
+Pull Request: aberto.
+GitHub Actions: concluído com sucesso.
+
+------------------------------------------------------------
+OPORTUNIDADES DE MELHORIA
+------------------------------------------------------------
+
+- Implementação de autenticação.
+- Controle de acesso e permissões.
+- Testes de expiração dos tokens CSRF.
+- Ampliação dos testes de segurança.
+- Ampliação da cobertura dos testes automatizados.
+- Atualização das ações utilizadas no GitHub Actions.
+- Validação com usuários reais.
+- Adequação para implantação em produção.
+
+------------------------------------------------------------
+SITUAÇÃO DA INTEGRAÇÃO
+------------------------------------------------------------
+
+Implementação das melhorias: concluída.
+Testes automatizados locais: concluídos.
+Validação manual: concluída.
+Abertura do Pull Request: concluída.
+Autorrevisão técnica: concluída.
+Validação no GitHub Actions: concluída.
+
 Integração à branch main: pendente.
+
+A integração será realizada após a conferência
+final da documentação e dos requisitos acadêmicos.
 
 ============================================================
 

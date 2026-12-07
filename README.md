@@ -431,28 +431,84 @@ com sucesso, incluindo cadastro, pesquisa, edição,
 alteração de status e exclusão de um atleta fictício.
 
 A revisão foi desenvolvida na branch
-`revisao-tecnica-mvp`, destinada à abertura de um
-Pull Request para integração à branch `main`.
+`revisao-tecnica-mvp`, com a abertura do Pull Request
+#1 para integração à branch `main`.
 
-A suíte de 55 testes foi aprovada localmente.
-A validação dessa revisão pelo GitHub Actions
-será realizada durante o Pull Request.
+Durante o processo, foi realizada uma autorrevisão
+técnica, com oito comentários registrados diretamente
+nos arquivos modificados no GitHub.
+
+A análise contemplou aspectos de arquitetura,
+refatoração, legibilidade, gerenciamento de
+dependências, segurança, testes automatizados
+e documentação.
+
+A suíte de 55 testes foi aprovada tanto no ambiente
+local Windows quanto no ambiente Linux utilizado
+pelo GitHub Actions.
+
+- [Pull Request #1 - Revisão técnica do MVP](https://github.com/FernandaSoler/IncluiSport/pull/1)
 
 - [Documento de revisão técnica](docs/revisao_tecnica.md)
 - [Evidências da revisão técnica](Evidencias/09_Revisao_Tecnica_Pull_Request/)
 
 ### Integração contínua (CI)
 
-O GitHub Actions foi configurado para executar os testes automaticamente em pushes e pull requests direcionados à branch `main`, além de permitir execução manual. O fluxo utiliza Linux e Python 3.12, instala e verifica as dependências e executa o Pytest.
+O GitHub Actions foi configurado para executar os testes
+automaticamente em pushes e pull requests direcionados
+à branch `main`, além de permitir execução manual.
+
+O fluxo utiliza Linux e Python 3.12, instala e verifica
+as dependências e executa o Pytest.
 
 | Execução | Ambiente | Resultado | Tempo do Pytest |
 |---|---|---|---:|
 | Primeira execução da CI (`7f7ac9b`) | Linux, Python 3.12.16 | 40/40 | 0,61 s |
 | Suíte ampliada | Windows, Python 3.12.11 | 46/46 | 0,72 s |
 | Suíte ampliada (`f0245b1`) | Linux, Python 3.12.16 | 46/46 | 0,77 s |
+| Regressão após implementação CSRF | Windows, Python 3.12.11 | 46/46 | 0,87 s |
+| Revisão técnica e segurança | Windows, Python 3.12.11 | 55/55 | 0,92 s |
+| Revalidação da suíte completa | Windows, Python 3.12.11 | 55/55 | 0,97 s |
+| Pull Request #1 - Execução #5 | Linux, Python 3.12 | 55/55 | 1,01 s |
 
-As execuções utilizaram Pytest 8.4.2. Os resultados demonstram aprovação dos cenários testados nos dois ambientes, sem representar certificação integral de segurança ou acessibilidade.
+### Validação do Pull Request
 
+A abertura do Pull Request #1 acionou automaticamente
+o workflow de testes no GitHub Actions.
+
+| Informação | Resultado |
+|---|---|
+| Pull Request | #1 |
+| Execução do workflow | #5 |
+| Branch de origem | revisao-tecnica-mvp |
+| Branch de destino | main |
+| Commit da implementação | bd78c1e |
+| Gatilho | pull_request |
+| Status | Success |
+| Testes executados | 55 |
+| Testes aprovados | 55 |
+| Testes reprovados | 0 |
+| Taxa de aprovação | 100% |
+| Tempo do Pytest | 1,01 segundo |
+| Tempo do job | 13 segundos |
+| Tempo total do workflow | 16 segundos |
+
+Os resultados demonstraram a aprovação dos cenários
+avaliados nos ambientes Windows e Linux, incluindo
+os nove novos testes específicos de segurança CSRF.
+
+Durante a execução, foi apresentado um aviso relacionado
+à descontinuação do Node.js 20 utilizado pelas ações
+do workflow.
+
+O aviso não comprometeu a execução dos testes, mas
+foi identificado como uma oportunidade de manutenção
+futura da integração contínua.
+
+Os resultados obtidos não representam certificação
+integral de segurança ou acessibilidade.
+
+- [Pull Request #1](https://github.com/FernandaSoler/IncluiSport/pull/1)
 - [Histórico de execuções do GitHub Actions](https://github.com/FernandaSoler/IncluiSport/actions/workflows/tests.yml)
 
 ### Como executar os testes
@@ -479,8 +535,20 @@ com 503 atletas fictícios, sendo 403 ativos e 100 inativos.
 ### Documentação e evidências
 
 - [Relatório de testes](docs/relatorio_testes.md)
+- [Relatório de revisão técnica](docs/revisao_tecnica.md)
 - [Evidências dos testes automatizados](Evidencias/07_Testes_Automatizados/)
 - [Evidências da publicação e integração contínua](Evidencias/08_Publicacao_GitHub/)
+- [Evidências da revisão técnica e Pull Request](Evidencias/09_Revisao_Tecnica_Pull_Request/)
+
+### Evidências da autorrevisão técnica
+
+| Evidência | Descrição |
+|---|---|
+| [01 - Validação manual](Evidencias/09_Revisao_Tecnica_Pull_Request/01_Validacao_Manual_Apos_CSRF.png) | Funcionamento do sistema após a implementação da proteção CSRF |
+| [02 - Abertura do Pull Request](Evidencias/09_Revisao_Tecnica_Pull_Request/02_Abertura_Pull_Request.png) | Registro da abertura do Pull Request #1 |
+| [03 - Autorrevisão do código](Evidencias/09_Revisao_Tecnica_Pull_Request/03_Autorrevisao_Codigo.png) | Publicação dos comentários da revisão técnica |
+| [04 - GitHub Actions](Evidencias/09_Revisao_Tecnica_Pull_Request/04_GitHub_Actions_Pull_Request.png) | Execução automática do workflow vinculada ao Pull Request |
+| [05 - Aprovação dos 55 testes](Evidencias/09_Revisao_Tecnica_Pull_Request/05_Pytest_55_Testes_GitHub.png) | Resultado dos testes automatizados no ambiente Linux |
 
 ## 13. Melhorias futuras
 
@@ -496,6 +564,9 @@ com 503 atletas fictícios, sendo 403 ativos e 100 inativos.
 - Implementação de testes de expiração dos tokens CSRF.
 - Ampliação dos testes específicos de segurança.
 - Personalização das mensagens de erro relacionadas à proteção CSRF.
+- Atualização das versões das ações do GitHub Actions
+  para acompanhar a evolução das versões do Node.js
+  utilizadas pela integração contínua.
 
 ## 14. Status do projeto
 
@@ -510,12 +581,46 @@ acompanhamento de indicadores de atletas.
 Durante a revisão técnica, foi implementada a proteção
 CSRF nas operações de cadastro, edição e exclusão.
 
-A suíte anterior de 46 testes foi aprovada nos ambientes
-Windows e Linux. Após a revisão técnica, a suíte foi
-ampliada para 55 testes, todos aprovados localmente.
+A suíte de testes automatizados evoluiu de 40 para
+46 testes e, posteriormente, para 55 testes, incluindo
+cenários específicos de segurança.
 
-A validação da nova suíte pelo GitHub Actions será
-realizada durante o Pull Request.
+Todos os 55 testes foram aprovados nos ambientes
+Windows e Linux, com taxa de aprovação de 100%.
+
+A revisão técnica foi registrada por meio do Pull
+Request #1, contendo oito comentários de autorrevisão
+relacionados à arquitetura, refatoração, legibilidade,
+segurança, testes e documentação.
+
+A execução automática do GitHub Actions vinculada
+ao Pull Request foi concluída com sucesso, aprovando
+todos os 55 testes em 1,01 segundo.
+
+### Situação atual
+
+- Desenvolvimento do MVP: concluído.
+- Testes funcionais: concluídos.
+- Testes de validação: concluídos.
+- Testes de acessibilidade previstos: concluídos.
+- Testes de desempenho previstos: concluídos.
+- Testes de persistência: concluídos.
+- Publicação no GitHub: concluída.
+- Integração contínua: configurada e validada.
+- Revisão técnica do código: concluída.
+- Proteção CSRF: implementada e testada.
+- Testes automatizados: 55 de 55 aprovados.
+- Autorrevisão no Pull Request: publicada.
+- Validação do Pull Request pelo GitHub Actions: concluída.
+- Integração da branch de revisão à main: pendente.
+
+### Links do projeto
+
+- [Repositório público do IncluiSport](https://github.com/FernandaSoler/IncluiSport)
+- [Pull Request #1 - Revisão técnica](https://github.com/FernandaSoler/IncluiSport/pull/1)
+- [GitHub Actions](https://github.com/FernandaSoler/IncluiSport/actions)
+- [Relatório de testes](docs/relatorio_testes.md)
+- [Relatório de revisão técnica](docs/revisao_tecnica.md)
 
 O projeto foi desenvolvido para fins acadêmicos, com
 base em pesquisa documental e utilização de dados
